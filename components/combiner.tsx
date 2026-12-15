@@ -329,10 +329,10 @@ export function Combiner() {
           </label>
 
           <p className="text-xs leading-relaxed text-[#655d53]">
-            Word files are set again on A4, so headings, lists, tables, and
-            pictures stay readable, but the pages will not match Word exactly.
-            Headers, footers, and text boxes are left out. Older .doc files
-            need Save As → Word Document (.docx) first.
+            Word files keep their own formatting: fonts, colours, alignment,
+            tables, headers, and pictures. A few effects, such as text boxes,
+            can still look simpler than they do in Word. Older .doc files need
+            Save As → Word Document (.docx) first.
           </p>
           </div>
         </div>

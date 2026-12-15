@@ -30,6 +30,6 @@ Open the address printed in the terminal.
 
 ## Word files
 
-Headings, paragraphs, lists, tables, and pictures are kept and set on A4 pages. The pages will not match Microsoft Word exactly. Headers, footers, and text boxes are left out.
+A Word file keeps the formatting it was saved with: fonts, colours, alignment, tables, headers, footers, and pictures. Text boxes and a few unusual decorations can still look simpler than they do in Word.
 
-The document fonts are [Noto Serif](https://fonts.google.com/noto/specimen/Noto+Serif) and [Noto Sans Devanagari](https://fonts.google.com/noto/specimen/Noto+Sans+Devanagari), both under the SIL Open Font License. Copies of the license are in `public/fonts`.
+Pictures are placed on the page with [Noto Serif](https://fonts.google.com/noto/specimen/Noto+Serif) and [Noto Sans Devanagari](https://fonts.google.com/noto/specimen/Noto+Sans+Devanagari), both under the SIL Open Font License. Copies of the license are in `public/fonts`.

@@ -164,6 +164,122 @@ DOCUMENT = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 """
 
 
+FORMATTED = ROOT / "public" / "samples" / "formatted.docx"
+
+FORMATTED_TYPES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
+</Types>
+"""
+
+FORMATTED_RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>
+"""
+
+FORMATTED_DOC_RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
+</Relationships>
+"""
+
+FORMATTED_HEADER = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:p>
+    <w:pPr><w:jc w:val="right"/></w:pPr>
+    <w:r>
+      <w:rPr><w:color w:val="1F4D3A"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr>
+      <w:t>Class project header</w:t>
+    </w:r>
+  </w:p>
+</w:hdr>
+"""
+
+FORMATTED_DOCUMENT = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    <w:p>
+      <w:pPr><w:jc w:val="center"/><w:spacing w:before="200" w:after="200"/></w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/>
+          <w:b/>
+          <w:sz w:val="56"/>
+          <w:szCs w:val="56"/>
+          <w:color w:val="1F4D3A"/>
+        </w:rPr>
+        <w:t>FORMAT CHECK</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr><w:jc w:val="center"/></w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:i/>
+          <w:u w:val="single"/>
+          <w:color w:val="9B2C2C"/>
+          <w:sz w:val="28"/>
+          <w:szCs w:val="28"/>
+        </w:rPr>
+        <w:t>This line stays italic and dark red.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr><w:jc w:val="right"/></w:pPr>
+      <w:r><w:t>Aligned to the right edge.</w:t></w:r>
+    </w:p>
+    <w:tbl>
+      <w:tblPr>
+        <w:tblW w:w="5000" w:type="pct"/>
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="8" w:space="0" w:color="1F4D3A"/>
+          <w:left w:val="single" w:sz="8" w:space="0" w:color="1F4D3A"/>
+          <w:bottom w:val="single" w:sz="8" w:space="0" w:color="1F4D3A"/>
+          <w:right w:val="single" w:sz="8" w:space="0" w:color="1F4D3A"/>
+          <w:insideH w:val="single" w:sz="8" w:space="0" w:color="1F4D3A"/>
+          <w:insideV w:val="single" w:sz="8" w:space="0" w:color="1F4D3A"/>
+        </w:tblBorders>
+      </w:tblPr>
+      <w:tr>
+        <w:tc>
+          <w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="E7C56A"/></w:tcPr>
+          <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Stage</w:t></w:r></w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="E7C56A"/></w:tcPr>
+          <w:p><w:r><w:rPr><w:b/></w:rPr><w:t>What happens</w:t></w:r></w:p>
+        </w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc><w:p><w:r><w:t>Evaporation</w:t></w:r></w:p></w:tc>
+        <w:tc><w:p><w:r><w:t>Sun heats the water</w:t></w:r></w:p></w:tc>
+      </w:tr>
+    </w:tbl>
+    <w:sectPr>
+      <w:headerReference w:type="default" r:id="rId2"/>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720"/>
+    </w:sectPr>
+  </w:body>
+</w:document>
+"""
+
+
+def write_formatted() -> None:
+    FORMATTED.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(FORMATTED, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("[Content_Types].xml", FORMATTED_TYPES)
+        archive.writestr("_rels/.rels", FORMATTED_RELS)
+        archive.writestr("word/_rels/document.xml.rels", FORMATTED_DOC_RELS)
+        archive.writestr("word/header1.xml", FORMATTED_HEADER.encode("utf-8"))
+        archive.writestr("word/document.xml", FORMATTED_DOCUMENT.encode("utf-8"))
+    print(FORMATTED, FORMATTED.stat().st_size)
+
+
 def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(OUT, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -175,6 +291,7 @@ def main() -> None:
         archive.writestr("word/document.xml", DOCUMENT.encode("utf-8"))
         archive.writestr("word/media/diagram.png", png(80, 48, (31, 77, 58)))
     print(OUT, OUT.stat().st_size)
+    write_formatted()
 
 
 if __name__ == "__main__":

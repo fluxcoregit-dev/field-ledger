@@ -1,8 +1,7 @@
-import { blocksFromHtml, imageSources } from "@/lib/blocks";
-import { docxToHtml } from "@/lib/docx";
+import { docxToWordPages } from "@/lib/docx-pages";
 import type { FileKind } from "@/lib/files";
 import { canvasMeasurer, loadFolioFonts } from "@/lib/fonts";
-import { layoutBlocks, layoutPhotoPage } from "@/lib/layout";
+import { layoutPhotoPage } from "@/lib/layout";
 import { paintPage } from "@/lib/paint";
 import { appendPdf, appendPngPage, createPdf, finishPdf } from "@/lib/pdf";
 import { CombineError } from "@/lib/types";
@@ -75,30 +74,13 @@ export async function combineDocuments(
         continue;
       }
 
-      options.onProgress?.(`Laying out ${item.name}`);
-      const html = await docxToHtml(item.bytes);
-      const blocks = blocksFromHtml(html);
-      const images = new Map<string, CanvasImageSource>();
-      const sizes = new Map<string, { width: number; height: number }>();
-      for (const src of imageSources(blocks)) {
-        const image = await loadImageElement(
-          src,
-          "Couldn't read a picture inside this Word file.",
-        );
-        images.set(src, image);
-        sizes.set(src, {
-          width: image.naturalWidth || 1,
-          height: image.naturalHeight || 1,
-        });
-      }
-      const pages = layoutBlocks(blocks, measure, sizes);
-      if (pages.length === 0) {
-        throw new CombineError(
-          "This Word file didn't contain any text or pictures we could read.",
-        );
-      }
+      options.onProgress?.(`Keeping the formatting in ${item.name}`);
+      const pages = await docxToWordPages(item.bytes);
       for (const page of pages) {
-        await appendPngPage(pdf, await paintPage(page, images));
+        await appendPngPage(pdf, page.png, {
+          width: page.width,
+          height: page.height,
+        });
         pageCount += 1;
       }
     }

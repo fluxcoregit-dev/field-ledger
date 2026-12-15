@@ -45,15 +45,13 @@ export async function appendPdf(
 export async function appendPngPage(
   target: PDFDocument,
   png: Uint8Array,
+  size?: { width: number; height: number },
 ): Promise<void> {
   const image = await target.embedPng(copyBytes(png));
-  const page = target.addPage([A4_WIDTH, A4_HEIGHT]);
-  page.drawImage(image, {
-    x: 0,
-    y: 0,
-    width: A4_WIDTH,
-    height: A4_HEIGHT,
-  });
+  const width = size?.width ?? A4_WIDTH;
+  const height = size?.height ?? A4_HEIGHT;
+  const page = target.addPage([width, height]);
+  page.drawImage(image, { x: 0, y: 0, width, height });
 }
 
 export async function finishPdf(
