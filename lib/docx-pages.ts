@@ -8,13 +8,6 @@ export type WordPage = {
 
 const CSS_PX_TO_PT = 72 / 96;
 
-function copyBuffer(bytes: Uint8Array): ArrayBuffer {
-  return bytes.buffer.slice(
-    bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
-  ) as ArrayBuffer;
-}
-
 function mountFrame(): { iframe: HTMLIFrameElement; document: Document } {
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
@@ -76,7 +69,7 @@ async function waitForFrame(frameDocument: Document) {
   );
 }
 
-export async function docxToWordPages(bytes: Uint8Array): Promise<WordPage[]> {
+export async function docxToWordPages(bytes: ArrayBuffer): Promise<WordPage[]> {
   if (typeof document === "undefined") {
     throw new CombineError("Word files can only be formatted in the browser.");
   }
@@ -90,7 +83,7 @@ export async function docxToWordPages(bytes: Uint8Array): Promise<WordPage[]> {
   let releaseFontMetrics = () => {};
 
   try {
-    await renderAsync(copyBuffer(bytes), frameDocument.body, frameDocument.head, {
+    await renderAsync(bytes, frameDocument.body, frameDocument.head, {
       className: "docx",
       inWrapper: true,
       breakPages: true,

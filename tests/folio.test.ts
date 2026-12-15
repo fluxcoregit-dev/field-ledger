@@ -16,7 +16,7 @@ import {
   pageText,
   roughMeasure,
 } from "../lib/layout";
-import { appendPdf, createPdf } from "../lib/pdf";
+import { appendPdf, createPdf, finishPdf } from "../lib/pdf";
 import { appendixPdfBytes } from "../lib/sample";
 import type { Block, Piece } from "../lib/types";
 
@@ -97,6 +97,23 @@ test("keeps PDF page order", async () => {
   assert.equal(saved.getPageCount(), 2);
   assert.equal(saved.getPage(0).getWidth(), 200);
   assert.equal(saved.getPage(1).getWidth(), 300);
+});
+
+test("saves the merged PDF with every page", async () => {
+  const source = await PDFDocument.create();
+  source.addPage([200, 100]);
+  source.addPage([180, 90]);
+  const binder = await createPdf();
+  const seen: number[] = [];
+  const added = await appendPdf(binder, await source.save(), {
+    onPages: (done) => seen.push(done),
+  });
+  assert.equal(added, 2);
+  assert.deepEqual(seen, [0, 2]);
+  const saved = await finishPdf(binder, "Project.pdf");
+  const reloaded = await PDFDocument.load(saved);
+  assert.equal(reloaded.getPageCount(), 2);
+  assert.equal(reloaded.getTitle(), "Project");
 });
 
 test("sample sources PDF is one page", async () => {

@@ -13,7 +13,6 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { combineDocuments, downloadPdf, isOutOfMemory } from "@/lib/combine";
 import {
   acceptFiles,
   classify,
@@ -24,7 +23,6 @@ import {
   reorder,
   type FileKind,
 } from "@/lib/files";
-import { countPdfPages } from "@/lib/pdf";
 import { appendixPdfBytes, coverImageFile } from "@/lib/sample";
 import { CombineError } from "@/lib/types";
 
@@ -82,6 +80,7 @@ export function Combiner() {
   const [labelImages, setLabelImages] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [working, setWorking] = useState(false);
+  const [ratio, setRatio] = useState(0);
   const [status, setStatus] = useState("");
   const [problem, setProblem] = useState("");
   const [loadingSample, setLoadingSample] = useState(false);
@@ -132,9 +131,8 @@ export function Combiner() {
 
   async function inspectPdf(item: BinderItem) {
     try {
-      const pages = await countPdfPages(
-        new Uint8Array(await item.file.arrayBuffer()),
-      );
+      const { countPdfPagesOffThread } = await import("@/lib/pdf-job");
+      const pages = await countPdfPagesOffThread(await item.file.arrayBuffer());
       setItems((current) =>
         current.map((entry) =>
           entry.id === item.id ? { ...entry, pages } : entry,
@@ -189,32 +187,37 @@ export function Combiner() {
     }
 
     setWorking(true);
+    setRatio(0);
     setProblem("");
     setStatus("Getting the files ready…");
     let currentName = "";
+    let outOfMemory: (error: unknown) => boolean = () => false;
     try {
-      const result = await combineDocuments(
+      const loaded = await import("@/lib/combine");
+      outOfMemory = loaded.isOutOfMemory;
+      const result = await loaded.combineDocuments(
         items.map((item) => ({
           name: item.file.name,
           kind: item.kind,
-          read: async () => new Uint8Array(await item.file.arrayBuffer()),
+          read: () => item.file.arrayBuffer(),
         })),
         {
           title: pdfFileName(name),
           labelImages,
-          onProgress: (message) => {
+          onProgress: ({ message, ratio: nextRatio }) => {
             const match = items.find((item) => message.endsWith(item.file.name));
             currentName = match?.file.name ?? currentName;
             setStatus(message);
+            setRatio(nextRatio);
           },
         },
       );
       const filename = pdfFileName(name);
-      downloadPdf(result.bytes, filename);
+      loaded.downloadPdf(result.bytes, filename);
       const pages = `${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}`;
       setStatus(`Downloaded ${filename}, ${pages}.`);
     } catch (error) {
-      if (isOutOfMemory(error)) {
+      if (outOfMemory(error)) {
         setProblem(
           currentName
             ? `"${currentName}" used up the memory in this browser. Close other tabs, then try fewer large PDFs.`
@@ -343,8 +346,9 @@ export function Combiner() {
             tables, headers, and pictures. A few effects, such as text boxes,
             can still look simpler than they do in Word. Older .doc files need
             Save As → Word Document (.docx) first. PDFs up to 400 MB are copied
-            in whole, including files over 80 MB. A few of those at once need
-            spare memory in this browser, and the download is about as large
+            in whole, including files over 80 MB. Copying runs in the
+            background, so this page stays responsive. A few large PDFs at
+            once still need spare memory, and the download is about as large
             as the files you added.
           </p>
           </div>
@@ -487,6 +491,21 @@ export function Combiner() {
       </main>
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#e2d8c8] bg-[#f4efe6]/95 backdrop-blur">
+        {working ? (
+          <div
+            className="h-1.5 bg-[#e2d8c8]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(ratio * 100)}
+            aria-label="Building the PDF"
+          >
+            <div
+              className="h-full bg-[#1f4d3a] transition-[width] duration-200"
+              style={{ width: `${Math.round(ratio * 100)}%` }}
+            />
+          </div>
+        ) : null}
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-end">
           <label className="block min-w-0 flex-1 text-sm">
             <span className="mb-1 block font-medium">Name of the PDF</span>
@@ -508,7 +527,9 @@ export function Combiner() {
             onClick={() => void build()}
           >
             <Download />
-            {working ? "Building the PDF…" : "Download one PDF"}
+            {working
+              ? `Building… ${Math.round(ratio * 100)}%`
+              : "Download one PDF"}
           </Button>
         </div>
         <p className="mx-auto w-full max-w-5xl px-4 pb-3 text-sm text-[#1f4d3a]" aria-live="polite">

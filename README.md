@@ -10,7 +10,7 @@ Add pictures, a Word write-up, and any PDFs. Put them in reading order — the t
 - Word documents: `.docx`, up to 40 MB each
 - PDFs up to 400 MB each, including files over 80 MB
 
-A few large PDFs can be combined in one go, up to 1 GB altogether. Each PDF is copied in whole, one file at a time, so the download is about as large as the files you added. The browser needs spare memory for that, and a big file can take a minute. Close other tabs if the browser runs out of memory.
+A few large PDFs can be combined in one go, up to 1 GB altogether. Each PDF is copied in whole, one file at a time, in the background, so the page stays responsive. The download is about as large as the files you added. The browser still needs spare memory for a few large files at once. Close other tabs if it runs out of memory.
 
 Older Word files (`.doc`) need to be opened and saved as Word Document (`.docx`) first. HEIC photos from an iPhone need to be exported as JPG first.
 

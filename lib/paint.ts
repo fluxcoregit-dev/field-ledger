@@ -45,7 +45,7 @@ export async function paintPage(
   }
 
   const blob = await new Promise<Blob | null>((resolve) => {
-    canvas.toBlob((value) => resolve(value), "image/png");
+    canvas.toBlob((value) => resolve(value), "image/jpeg", 0.92);
   });
   if (!blob) throw new Error("Couldn't save a page.");
   return new Uint8Array(await blob.arrayBuffer());
