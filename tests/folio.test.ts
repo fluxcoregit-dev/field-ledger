@@ -49,6 +49,25 @@ test("accepts pictures, Word, and PDF, and explains the files it skips", () => {
   assert.match(result.rejections[3], /empty/);
 });
 
+test("accepts PDFs over 80 MB and keeps a limit on pictures and the whole set", () => {
+  const eightyMb = 80 * 1024 * 1024;
+  const result = acceptFiles(0, 0, [
+    { name: "scan-a.pdf", type: "application/pdf", size: eightyMb },
+    { name: "scan-b.pdf", type: "application/pdf", size: eightyMb },
+    { name: "photo.png", type: "image/png", size: 50 * 1024 * 1024 },
+    { name: "huge.pdf", type: "application/pdf", size: 401 * 1024 * 1024 },
+  ]);
+  assert.deepEqual(result.accepted, [0, 1]);
+  assert.match(result.rejections[0], /40 MB/);
+  assert.match(result.rejections[1], /400 MB/);
+
+  const tooMuch = acceptFiles(1, 900 * 1024 * 1024, [
+    { name: "scan-c.pdf", type: "application/pdf", size: 200 * 1024 * 1024 },
+  ]);
+  assert.deepEqual(tooMuch.accepted, []);
+  assert.match(tooMuch.rejections[0], /1 GB/);
+});
+
 test("names the downloaded PDF safely", () => {
   assert.equal(pdfFileName("  My project "), "My project.pdf");
   assert.equal(pdfFileName("report.pdf"), "report.pdf");

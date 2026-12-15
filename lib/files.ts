@@ -1,6 +1,8 @@
 export const MAX_FILES = 40;
-export const MAX_FILE_BYTES = 40 * 1024 * 1024;
-export const MAX_TOTAL_BYTES = 150 * 1024 * 1024;
+export const MAX_PDF_BYTES = 400 * 1024 * 1024;
+export const MAX_OTHER_BYTES = 40 * 1024 * 1024;
+export const MAX_TOTAL_BYTES = 1024 * 1024 * 1024;
+export const PDF_PAGE_COUNT_LIMIT = 8 * 1024 * 1024;
 
 export type FileKind = "pdf" | "docx" | "image";
 
@@ -98,21 +100,23 @@ export function acceptFiles(
       );
       continue;
     }
-    if (file.size > MAX_FILE_BYTES) {
+    const kind = classify(file.name, file.type);
+    if (!kind.ok) {
+      rejections.push(kind.reason);
+      continue;
+    }
+    const limit = kind.kind === "pdf" ? MAX_PDF_BYTES : MAX_OTHER_BYTES;
+    if (file.size > limit) {
+      const what = kind.kind === "pdf" ? "A PDF" : "A picture or Word file";
       rejections.push(
-        `"${file.name}" is over 40 MB. Export a smaller copy, then add it again.`,
+        `"${file.name}" is ${formatBytes(file.size)}. ${what} can be up to ${limitLabel(limit)}.`,
       );
       continue;
     }
     if (bytes + file.size > MAX_TOTAL_BYTES) {
       rejections.push(
-        `Adding "${file.name}" would pass 150 MB. Remove a large file first.`,
+        `Adding "${file.name}" would pass ${limitLabel(MAX_TOTAL_BYTES)} in total. Remove a large file first.`,
       );
-      continue;
-    }
-    const kind = classify(file.name, file.type);
-    if (!kind.ok) {
-      rejections.push(kind.reason);
       continue;
     }
     accepted.push(index);
@@ -137,6 +141,12 @@ export function reorder<T>(items: T[], from: number, to: number): T[] {
   const [item] = next.splice(from, 1);
   next.splice(to, 0, item);
   return next;
+}
+
+export function limitLabel(bytes: number): string {
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1024 && mb % 1024 === 0) return `${mb / 1024} GB`;
+  return `${Math.round(mb)} MB`;
 }
 
 export function formatBytes(bytes: number): string {

@@ -9,8 +9,24 @@ import { CombineError } from "@/lib/types";
 export type CombineInput = {
   name: string;
   kind: FileKind;
-  bytes: Uint8Array;
+  read: () => Promise<Uint8Array>;
 };
+
+function yieldToBrowser(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
+export function isOutOfMemory(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return (
+    error instanceof RangeError ||
+    /array buffer allocation|out of memory|invalid array length/i.test(
+      error.message,
+    )
+  );
+}
 
 function blobFromBytes(bytes: Uint8Array): Blob {
   const copy = new Uint8Array(bytes.byteLength);
@@ -48,14 +64,17 @@ export async function combineDocuments(
 
   try {
     for (const item of items) {
+      await yieldToBrowser();
       options.onProgress?.(`Adding ${item.name}`);
+      const bytes = await item.read();
       if (item.kind === "pdf") {
-        pageCount += await appendPdf(pdf, item.bytes);
+        options.onProgress?.(`Copying ${item.name}`);
+        pageCount += await appendPdf(pdf, bytes);
         continue;
       }
 
       if (item.kind === "image") {
-        const url = URL.createObjectURL(blobFromBytes(item.bytes));
+        const url = URL.createObjectURL(blobFromBytes(bytes));
         urls.push(url);
         const image = await loadImageElement(
           url,
@@ -75,7 +94,7 @@ export async function combineDocuments(
       }
 
       options.onProgress?.(`Keeping the formatting in ${item.name}`);
-      const pages = await docxToWordPages(item.bytes);
+      const pages = await docxToWordPages(bytes);
       for (const page of pages) {
         await appendPngPage(pdf, page.png, {
           width: page.width,
@@ -101,5 +120,6 @@ export function downloadPdf(bytes: Uint8Array, filename: string) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+  const holdMs = bytes.byteLength > 20 * 1024 * 1024 ? 120_000 : 2_000;
+  window.setTimeout(() => URL.revokeObjectURL(url), holdMs);
 }

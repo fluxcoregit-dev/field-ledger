@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, ParseSpeeds } from "pdf-lib";
 
 import { CombineError } from "@/lib/types";
 
@@ -11,7 +11,11 @@ function copyBytes(bytes: Uint8Array): Uint8Array {
 
 export async function openPdf(bytes: Uint8Array): Promise<PDFDocument> {
   try {
-    return await PDFDocument.load(copyBytes(bytes), { ignoreEncryption: false });
+    return await PDFDocument.load(bytes, {
+      ignoreEncryption: false,
+      parseSpeed: ParseSpeeds.Fast,
+      updateMetadata: false,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     if (/encrypt/i.test(message)) {
@@ -62,5 +66,9 @@ export async function finishPdf(
   pdf.setAuthor("");
   pdf.setCreator("Folio");
   pdf.setProducer("Folio");
-  return pdf.save();
+  return pdf.save({
+    useObjectStreams: false,
+    addDefaultPage: false,
+    updateFieldAppearances: false,
+  });
 }

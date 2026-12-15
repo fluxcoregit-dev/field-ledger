@@ -13,12 +13,13 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { combineDocuments, downloadPdf } from "@/lib/combine";
+import { combineDocuments, downloadPdf, isOutOfMemory } from "@/lib/combine";
 import {
   acceptFiles,
   classify,
   formatBytes,
   kindLabel,
+  PDF_PAGE_COUNT_LIMIT,
   pdfFileName,
   reorder,
   type FileKind,
@@ -49,6 +50,7 @@ function pageSummary(item: BinderItem): string {
   if (item.kind === "pdf") {
     if (item.pages === 1) return "1 page";
     if (item.pages) return `${item.pages} pages`;
+    if (item.file.size > PDF_PAGE_COUNT_LIMIT) return "kept whole";
     return "PDF";
   }
   return "Word document";
@@ -122,7 +124,9 @@ export function Combiner() {
     setItems((current) => [...current, ...next]);
     setStatus("");
     for (const item of next) {
-      if (item.kind === "pdf") void inspectPdf(item);
+      if (item.kind === "pdf" && item.file.size <= PDF_PAGE_COUNT_LIMIT) {
+        void inspectPdf(item);
+      }
     }
   }
 
@@ -189,30 +193,36 @@ export function Combiner() {
     setStatus("Getting the files ready…");
     let currentName = "";
     try {
-      const payload = [];
-      for (const item of items) {
-        currentName = item.file.name;
-        payload.push({
+      const result = await combineDocuments(
+        items.map((item) => ({
           name: item.file.name,
           kind: item.kind,
-          bytes: new Uint8Array(await item.file.arrayBuffer()),
-        });
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-      const result = await combineDocuments(payload, {
-        title: pdfFileName(name),
-        labelImages,
-        onProgress: (message) => {
-          const match = items.find((item) => message.endsWith(item.file.name));
-          currentName = match?.file.name ?? currentName;
-          setStatus(message);
+          read: async () => new Uint8Array(await item.file.arrayBuffer()),
+        })),
+        {
+          title: pdfFileName(name),
+          labelImages,
+          onProgress: (message) => {
+            const match = items.find((item) => message.endsWith(item.file.name));
+            currentName = match?.file.name ?? currentName;
+            setStatus(message);
+          },
         },
-      });
+      );
       const filename = pdfFileName(name);
       downloadPdf(result.bytes, filename);
       const pages = `${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}`;
       setStatus(`Downloaded ${filename}, ${pages}.`);
     } catch (error) {
+      if (isOutOfMemory(error)) {
+        setProblem(
+          currentName
+            ? `"${currentName}" used up the memory in this browser. Close other tabs, then try fewer large PDFs.`
+            : "This browser ran out of memory. Close other tabs, then try fewer large PDFs.",
+        );
+        setStatus("");
+        return;
+      }
       const detail =
         error instanceof CombineError
           ? error.message
@@ -332,7 +342,10 @@ export function Combiner() {
             Word files keep their own formatting: fonts, colours, alignment,
             tables, headers, and pictures. A few effects, such as text boxes,
             can still look simpler than they do in Word. Older .doc files need
-            Save As → Word Document (.docx) first.
+            Save As → Word Document (.docx) first. PDFs up to 400 MB are copied
+            in whole, including files over 80 MB. A few of those at once need
+            spare memory in this browser, and the download is about as large
+            as the files you added.
           </p>
           </div>
         </div>
