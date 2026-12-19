@@ -1,0 +1,178 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { calculateAirbnb } from "../lib/calculators/airbnb";
+import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "../lib/calculators/compare";
+import { calculateEtsy } from "../lib/calculators/etsy";
+import { mileageDeduction } from "../lib/calculators/mileage";
+import { calculateSaas } from "../lib/calculators/saas";
+import { estimateFederalTax, incomeTax, selfEmploymentTax } from "../lib/tax-2026";
+
+describe("2026 self-employment tax", () => {
+  it("matches the Schedule SE example for $80,000 of profit", () => {
+    const se = selfEmploymentTax({ netProfit: 80_000, filingStatus: "single" });
+    assert.equal(se.netEarnings, 73_880);
+    assert.equal(se.socialSecurity, 9_161.12);
+    assert.equal(se.medicare, 2_142.52);
+    assert.equal(se.seTax, 11_303.64);
+    assert.equal(se.deductibleHalf, 5_651.82);
+  });
+
+  it("does not charge SE tax below the $400 net-earnings floor", () => {
+    const se = selfEmploymentTax({ netProfit: 400, filingStatus: "single" });
+    assert.equal(se.seTaxApplies, false);
+    assert.equal(se.seTax, 0);
+  });
+
+  it("reduces Social Security tax when W-2 wages already used the wage base", () => {
+    const se = selfEmploymentTax({
+      netProfit: 40_000,
+      w2SocialSecurityWages: 184_500,
+      filingStatus: "single",
+    });
+    assert.equal(se.socialSecurity, 0);
+    assert.ok(se.medicare > 0);
+  });
+});
+
+describe("2026 income tax", () => {
+  it("uses the single brackets from Rev. Proc. 2025-32", () => {
+    assert.equal(incomeTax(12_400, "single"), 1_240);
+    assert.equal(incomeTax(50_400, "single"), 5_800);
+  });
+});
+
+describe("freelance estimate", () => {
+  it("builds a quarterly amount from remaining tax", () => {
+    const result = estimateFederalTax({
+      filingStatus: "single",
+      netProfit: 80_000,
+      applyQbi: true,
+      materiallyParticipates: true,
+    });
+    assert.ok(result.se.seTax > 11_000);
+    assert.ok(result.qbiDeduction > 0);
+    assert.equal(result.quarterly, Math.round((result.remaining / 4) * 100) / 100);
+  });
+});
+
+describe("SaaS metrics", () => {
+  it("computes ending MRR, NRR, and customer churn", () => {
+    const result = calculateSaas({
+      startingMrr: 10_000,
+      newMrr: 2_000,
+      expansionMrr: 500,
+      contractionMrr: 200,
+      churnedMrr: 800,
+      startingCustomers: 100,
+      lostCustomers: 8,
+      newCustomers: 20,
+    });
+    assert.equal(result.endingMrr, 11_500);
+    assert.equal(result.nrr, 0.95);
+    assert.equal(result.customerChurn, 0.08);
+    assert.equal(result.endingCustomers, 112);
+  });
+});
+
+describe("Airbnb ROI", () => {
+  it("returns cash flow, cap rate, and break-even occupancy", () => {
+    const result = calculateAirbnb({
+      purchasePrice: 400_000,
+      downPaymentPct: 0.25,
+      closingCosts: 8_000,
+      furnishing: 25_000,
+      interestRate: 0.07,
+      loanYears: 30,
+      nightlyRate: 220,
+      occupancy: 0.55,
+      avgStayNights: 3,
+      cleaningFeeCharged: 120,
+      cleaningCost: 120,
+      hostFeeRate: 0.155,
+      managementRate: 0,
+      maintenanceRate: 0.05,
+      suppliesRate: 0.03,
+      propertyTax: 4_800,
+      insurance: 2_200,
+      utilitiesMonthly: 350,
+      hoaMonthly: 0,
+      otherAnnual: 1_200,
+    });
+    assert.ok(result.grossRevenue > 40_000);
+    assert.ok(result.monthlyMortgage > 1_500);
+    assert.ok(result.breakEvenOccupancy !== null && result.breakEvenOccupancy > 0);
+    assert.equal(result.cashInvested, 133_000);
+  });
+});
+
+describe("other niche calculators", () => {
+  it("prices an Etsy sale with US fees", () => {
+    const result = calculateEtsy({
+      itemPrice: 40,
+      shippingCharged: 6,
+      salesTax: 3,
+      cogs: 12,
+      shippingCost: 5.5,
+      offsiteAdsRate: 0,
+      includeListingFee: true,
+    });
+    assert.equal(result.transactionFee, 2.99);
+    assert.ok(result.processingFee > 1);
+    assert.ok(result.profit < 40);
+  });
+
+  it("splits 2026 mileage across the July rate change", () => {
+    assert.equal(mileageDeduction(100, 100), 148.5);
+  });
+
+  it("compares a W-2 offer with 1099 pay", () => {
+    const result = compareOffers({
+      filingStatus: "single",
+      w2Salary: 90_000,
+      w2Benefits: 12_000,
+      contractorPay: 120_000,
+      contractorExpenses: 6_000,
+      stateRate: 0.05,
+    });
+    assert.ok(result.w2TakeHome > 0);
+    assert.ok(result.contractorSeTax > 0);
+  });
+
+  it("estimates rideshare cash and tax profit separately", () => {
+    const result = rideshareNet({
+      filingStatus: "single",
+      payouts: 42_000,
+      milesH1: 8_000,
+      milesH2: 9_000,
+      cashVehicleCosts: 7_500,
+      otherExpenses: 1_200,
+      hours: 1_400,
+      useStandardMileage: true,
+      stateRate: 0.04,
+    });
+    assert.ok(result.mileageDeduction > 12_000);
+    assert.ok(result.hourlyCash !== null);
+  });
+
+  it("backs into a freelance hourly rate", () => {
+    const result = freelanceRate({
+      takeHomeGoal: 80_000,
+      annualExpenses: 8_000,
+      taxRate: 0.28,
+      weeksWorked: 46,
+      hoursPerWeek: 40,
+      billableShare: 0.6,
+    });
+    assert.ok(result.hourly !== null && result.hourly > 80);
+  });
+
+  it("compares sole-prop SE tax with S-corp payroll tax", () => {
+    const result = sCorpSavings({
+      filingStatus: "single",
+      netProfit: 140_000,
+      reasonableSalary: 70_000,
+      complianceCost: 2_500,
+    });
+    assert.ok(result.solePropSeTax > result.payrollTax);
+  });
+});

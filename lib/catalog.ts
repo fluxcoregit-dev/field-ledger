@@ -1,0 +1,78 @@
+export type CalculatorMeta = {
+  slug: string;
+  title: string;
+  shortTitle: string;
+  description: string;
+  audience: string;
+};
+
+export const calculators: CalculatorMeta[] = [
+  {
+    slug: "freelance-self-employment-tax",
+    title: "US Freelance Self-Employment Tax Estimator",
+    shortTitle: "Freelance SE tax",
+    description:
+      "Estimate 2026 self-employment tax, federal income tax, the deductible half, a simplified QBI deduction, and a quarterly set-aside.",
+    audience: "Freelancers and 1099 contractors",
+  },
+  {
+    slug: "saas-churn-mrr",
+    title: "SaaS Churn and MRR Calculator",
+    shortTitle: "SaaS churn & MRR",
+    description:
+      "Turn one month of recurring revenue and customer counts into ending MRR, ARR, gross and net churn, NRR, and a simple lifetime value.",
+    audience: "SaaS founders and operators",
+  },
+  {
+    slug: "airbnb-roi",
+    title: "Airbnb ROI Calculator",
+    shortTitle: "Airbnb ROI",
+    description:
+      "Model a US short-term rental with occupancy, host fees, cleaning, mortgage, cap rate, cash-on-cash return, and break-even occupancy.",
+    audience: "Short-term rental buyers and hosts",
+  },
+  {
+    slug: "1099-vs-w2",
+    title: "1099 vs W-2 Offer Calculator",
+    shortTitle: "1099 vs W-2",
+    description:
+      "Compare a salaried offer with contract pay after employee FICA, self-employment tax, federal income tax, benefits, and expenses.",
+    audience: "People choosing between a job and contract work",
+  },
+  {
+    slug: "rideshare-driver-net",
+    title: "Rideshare and Delivery Driver Net Pay Calculator",
+    shortTitle: "Driver net pay",
+    description:
+      "Separate cash profit from taxable profit using the 2026 IRS mileage rates, which changed on July 1, then estimate tax and hourly pay.",
+    audience: "Uber, Lyft, DoorDash, and delivery drivers",
+  },
+  {
+    slug: "s-corp-salary-savings",
+    title: "S Corp Reasonable Salary Savings Calculator",
+    shortTitle: "S corp salary",
+    description:
+      "Compare sole-proprietor self-employment tax with payroll tax on a reasonable S corporation salary, after employer tax and compliance cost.",
+    audience: "Profitable sole owners considering an S election",
+  },
+  {
+    slug: "freelance-hourly-rate",
+    title: "Freelance Hourly Rate Calculator",
+    shortTitle: "Freelance rate",
+    description:
+      "Work backward from a take-home goal, expenses, tax set-aside, weeks off, and billable share to an hourly rate, day rate, and weekly target.",
+    audience: "Independent consultants and freelancers",
+  },
+  {
+    slug: "etsy-seller-profit",
+    title: "Etsy Seller Profit Calculator",
+    shortTitle: "Etsy profit",
+    description:
+      "Price one US Etsy order after the listing fee, 6.5% transaction fee, payment processing, optional Offsite Ads, materials, and shipping.",
+    audience: "Etsy sellers",
+  },
+];
+
+export function getCalculator(slug: string) {
+  return calculators.find((item) => item.slug === slug);
+}

@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Methodology",
+  description: "Sources and formulas behind the FieldLedger calculators.",
+};
+
+export default function MethodologyPage() {
+  return (
+    <div className="article mx-auto max-w-3xl px-4 py-10">
+      <h1 className="font-heading text-4xl">Methodology</h1>
+      <h2>2026 federal tax</h2>
+      <p>
+        Self-employment tax uses 92.35% of net profit, 12.4% Social Security up to the $184,500 wage base after W-2 Social Security wages, 2.9% Medicare, and 0.9% Additional Medicare Tax above the filing-status threshold. No self-employment tax is computed when net earnings are under $400. Half of regular self-employment tax is deducted before income tax.
+      </p>
+      <p>
+        Standard deductions are $16,100 single or married filing separately, $24,150 head of household, and $32,200 married filing jointly. Income tax uses the 2026 brackets in Revenue Procedure 2025-32. The optional QBI deduction is 20% of profit minus half of self-employment tax, limited to 20% of taxable income before QBI, and only when taxable income is at or below the 2026 threshold. A $400 minimum is applied when qualified business income is at least $1,000 and the filer is treated as materially participating. State tax is an optional flat rate, not a state return.
+      </p>
+      <h2>Mileage</h2>
+      <p>
+        Business miles from January 1 through June 30, 2026 use 72.5 cents. Miles from July 1 through December 31, 2026 use 76 cents.
+      </p>
+      <h2>Etsy</h2>
+      <p>
+        US orders use a $0.20 listing fee, a 6.5% transaction fee on item price plus shipping charged, and payment processing of 3% plus $0.25 on the order total including sales tax. Offsite Ads are included only at the rate you enter.
+      </p>
+      <h2>Other tools</h2>
+      <p>
+        SaaS retention uses a monthly MRR bridge. NRR excludes new-customer revenue. Airbnb cash flow subtracts operating costs and an amortizing mortgage from booking revenue. Break-even occupancy uses fixed annual costs divided by the contribution from one booked night. The S corporation page compares self-employment tax with combined employee and employer FICA on the salary entered.
+      </p>
+    </div>
+  );
+}

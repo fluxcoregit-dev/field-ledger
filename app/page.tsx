@@ -1,5 +1,35 @@
-import { Combiner } from "@/components/combiner";
+import Link from "next/link";
+import { calculators } from "@/lib/catalog";
 
-export default function Home() {
-  return <Combiner />;
+export default function HomePage() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+      <p className="text-sm font-medium tracking-wide text-primary uppercase">United States · tax year 2026 figures where tax is involved</p>
+      <h1 className="mt-3 max-w-3xl font-heading text-4xl leading-tight sm:text-5xl">
+        Calculators for the money questions general finance sites skip.
+      </h1>
+      <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
+        Estimate freelance self-employment tax, compare a 1099 offer with a salary, price a short-term rental, or read one month of SaaS retention. Each tool shows the math, a worked example, and the limits of the result.
+      </p>
+      <section id="calculators" className="mt-10 grid gap-4 sm:grid-cols-2">
+        {calculators.map((item) => (
+          <Link
+            key={item.slug}
+            href={`/calculators/${item.slug}`}
+            className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary"
+          >
+            <p className="text-xs font-medium tracking-wide text-primary uppercase">{item.audience}</p>
+            <h2 className="mt-2 font-heading text-2xl">{item.title}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
+          </Link>
+        ))}
+      </section>
+      <section className="mt-12 max-w-3xl">
+        <h2 className="font-heading text-3xl">How to use these pages</h2>
+        <p className="mt-3 leading-7 text-muted-foreground">
+          Enter your own numbers. The result updates in the browser and is not saved. Read the explanation under the calculator before you treat a figure as a filing amount, a purchase decision, or a price. Tax pages use 2026 federal figures, including the $184,500 Social Security wage base and the July 1 mileage-rate change. They are estimates, not advice.
+        </p>
+      </section>
+    </div>
+  );
 }

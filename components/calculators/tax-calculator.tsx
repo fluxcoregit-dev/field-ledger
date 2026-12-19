@@ -1,0 +1,81 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { moneyExact, pct } from "@/lib/format";
+import { estimateFederalTax, type FilingStatus } from "@/lib/tax-2026";
+
+const statuses = [
+  { value: "single", label: "Single" },
+  { value: "mfj", label: "Married filing jointly" },
+  { value: "hoh", label: "Head of household" },
+  { value: "mfs", label: "Married filing separately" },
+];
+
+export function TaxCalculator() {
+  const [status, setStatus] = useState<FilingStatus>("single");
+  const [profit, setProfit] = useState("80000");
+  const [w2, setW2] = useState("0");
+  const [other, setOther] = useState("0");
+  const [withholding, setWithholding] = useState("0");
+  const [paid, setPaid] = useState("0");
+  const [stateRate, setStateRate] = useState("0");
+  const [qbi, setQbi] = useState("yes");
+
+  const result = useMemo(
+    () =>
+      estimateFederalTax({
+        filingStatus: status,
+        netProfit: parseAmount(profit),
+        w2Wages: parseAmount(w2),
+        otherIncome: parseAmount(other),
+        federalWithholding: parseAmount(withholding),
+        estimatedPaymentsMade: parseAmount(paid),
+        stateRate: parseAmount(stateRate) / 100,
+        applyQbi: qbi === "yes",
+        materiallyParticipates: true,
+      }),
+    [status, profit, w2, other, withholding, paid, stateRate, qbi],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <SelectField id="status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
+        <NumberField id="profit" label="Schedule C net profit" prefix="$" value={profit} onChange={setProfit} hint="Income minus business expenses, not gross 1099 totals." />
+        <NumberField id="w2" label="W-2 wages, if any" prefix="$" value={w2} onChange={setW2} hint="Social Security wages already taxed at a job reduce the SE wage base." />
+        <NumberField id="other" label="Other taxable income" prefix="$" value={other} onChange={setOther} />
+        <NumberField id="withholding" label="Federal tax already withheld" prefix="$" value={withholding} onChange={setWithholding} />
+        <NumberField id="paid" label="Estimated payments already made" prefix="$" value={paid} onChange={setPaid} />
+        <NumberField id="state" label="Rough state income tax rate" suffix="%" value={stateRate} onChange={setStateRate} hint="Optional. This is a flat estimate, not a state form." />
+        <SelectField
+          id="qbi"
+          label="Apply simplified QBI deduction"
+          value={qbi}
+          onChange={setQbi}
+          options={[
+            { value: "yes", label: "Yes, if income is under the 2026 threshold" },
+            { value: "no", label: "No" },
+          ]}
+        />
+      </form>
+      <aside className="rounded-2xl border border-border bg-primary p-5 text-primary-foreground sm:p-6">
+        <p className="text-sm text-primary-foreground/80">Estimated 2026 tax still to pay</p>
+        <p className="mt-1 font-heading text-4xl">{moneyExact(result.remaining)}</p>
+        <p className="mt-2 text-sm text-primary-foreground/80">About {moneyExact(result.quarterly)} per remaining quarterly payment if you split the balance four ways.</p>
+        <div className="mt-5 rounded-xl bg-card p-4 text-foreground">
+          <ResultRow label="Self-employment tax" value={moneyExact(result.se.seTax)} />
+          <ResultRow label="Social Security portion" value={moneyExact(result.se.socialSecurity)} />
+          <ResultRow label="Medicare portion" value={moneyExact(result.se.medicare)} />
+          <ResultRow label="Additional Medicare Tax" value={moneyExact(result.se.additionalMedicare)} />
+          <ResultRow label="Deductible half of SE tax" value={moneyExact(result.se.deductibleHalf)} />
+          <ResultRow label="QBI deduction" value={result.qbiLimited ? "Limited — see notes" : moneyExact(result.qbiDeduction)} />
+          <ResultRow label="Federal income tax" value={moneyExact(result.incomeTax)} />
+          <ResultRow label="Rough state tax" value={moneyExact(result.stateTax)} />
+          <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} emphasize />
+          <ResultRow label="Effective rate on income entered" value={pct(result.effectiveRateOnProfit)} />
+        </div>
+      </aside>
+    </div>
+  );
+}

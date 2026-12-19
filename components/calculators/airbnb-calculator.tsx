@@ -1,0 +1,97 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { NumberField, ResultRow, parseAmount } from "@/components/fields";
+import { calculateAirbnb } from "@/lib/calculators/airbnb";
+import { money, moneyExact, pct } from "@/lib/format";
+
+export function AirbnbCalculator() {
+  const [price, setPrice] = useState("400000");
+  const [down, setDown] = useState("25");
+  const [closing, setClosing] = useState("8000");
+  const [furnishing, setFurnishing] = useState("25000");
+  const [rate, setRate] = useState("7");
+  const [years, setYears] = useState("30");
+  const [nightly, setNightly] = useState("220");
+  const [occupancy, setOccupancy] = useState("55");
+  const [stay, setStay] = useState("3");
+  const [cleanFee, setCleanFee] = useState("120");
+  const [cleanCost, setCleanCost] = useState("120");
+  const [hostFee, setHostFee] = useState("15.5");
+  const [mgmt, setMgmt] = useState("0");
+  const [maint, setMaint] = useState("5");
+  const [supplies, setSupplies] = useState("3");
+  const [tax, setTax] = useState("4800");
+  const [insurance, setInsurance] = useState("2200");
+  const [utilities, setUtilities] = useState("350");
+  const [hoa, setHoa] = useState("0");
+  const [other, setOther] = useState("1200");
+
+  const result = useMemo(
+    () =>
+      calculateAirbnb({
+        purchasePrice: parseAmount(price),
+        downPaymentPct: parseAmount(down) / 100,
+        closingCosts: parseAmount(closing),
+        furnishing: parseAmount(furnishing),
+        interestRate: parseAmount(rate) / 100,
+        loanYears: parseAmount(years),
+        nightlyRate: parseAmount(nightly),
+        occupancy: parseAmount(occupancy) / 100,
+        avgStayNights: parseAmount(stay),
+        cleaningFeeCharged: parseAmount(cleanFee),
+        cleaningCost: parseAmount(cleanCost),
+        hostFeeRate: parseAmount(hostFee) / 100,
+        managementRate: parseAmount(mgmt) / 100,
+        maintenanceRate: parseAmount(maint) / 100,
+        suppliesRate: parseAmount(supplies) / 100,
+        propertyTax: parseAmount(tax),
+        insurance: parseAmount(insurance),
+        utilitiesMonthly: parseAmount(utilities),
+        hoaMonthly: parseAmount(hoa),
+        otherAnnual: parseAmount(other),
+      }),
+    [price, down, closing, furnishing, rate, years, nightly, occupancy, stay, cleanFee, cleanCost, hostFee, mgmt, maint, supplies, tax, insurance, utilities, hoa, other],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <NumberField id="price" label="Purchase price" prefix="$" value={price} onChange={setPrice} />
+        <NumberField id="down" label="Down payment" suffix="%" value={down} onChange={setDown} />
+        <NumberField id="closing" label="Closing costs" prefix="$" value={closing} onChange={setClosing} />
+        <NumberField id="furnishing" label="Furnishing and setup" prefix="$" value={furnishing} onChange={setFurnishing} />
+        <NumberField id="rate" label="Mortgage rate" suffix="%" value={rate} onChange={setRate} />
+        <NumberField id="years" label="Loan term" suffix="years" value={years} onChange={setYears} />
+        <NumberField id="nightly" label="Average nightly rate" prefix="$" value={nightly} onChange={setNightly} />
+        <NumberField id="occ" label="Annual occupancy" suffix="%" value={occupancy} onChange={setOccupancy} hint="Use a full-year average, not peak season." />
+        <NumberField id="stay" label="Average stay" suffix="nights" value={stay} onChange={setStay} />
+        <NumberField id="clean-fee" label="Cleaning fee charged" prefix="$" value={cleanFee} onChange={setCleanFee} />
+        <NumberField id="clean-cost" label="Cleaning cost per turn" prefix="$" value={cleanCost} onChange={setCleanCost} />
+        <NumberField id="host" label="Host fee" suffix="%" value={hostFee} onChange={setHostFee} hint="15.5% is the host-only fee many US hosts now pay. Use 3% if you are still on a split fee." />
+        <NumberField id="mgmt" label="Management" suffix="%" value={mgmt} onChange={setMgmt} />
+        <NumberField id="maint" label="Maintenance reserve" suffix="%" value={maint} onChange={setMaint} />
+        <NumberField id="supplies" label="Supplies" suffix="%" value={supplies} onChange={setSupplies} />
+        <NumberField id="ptax" label="Property tax per year" prefix="$" value={tax} onChange={setTax} />
+        <NumberField id="ins" label="Insurance per year" prefix="$" value={insurance} onChange={setInsurance} />
+        <NumberField id="util" label="Utilities per month" prefix="$" value={utilities} onChange={setUtilities} />
+        <NumberField id="hoa" label="HOA per month" prefix="$" value={hoa} onChange={setHoa} />
+        <NumberField id="other" label="Other annual costs" prefix="$" value={other} onChange={setOther} />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Annual cash flow after debt</p>
+        <p className={`font-heading text-4xl ${result.cashFlow < 0 ? "text-destructive" : "text-primary"}`}>{money(result.cashFlow)}</p>
+        <div className="mt-4">
+          <ResultRow label="Gross booking revenue" value={money(result.grossRevenue)} />
+          <ResultRow label="Operating costs" value={money(result.operatingCosts)} />
+          <ResultRow label="Net operating income" value={money(result.noi)} />
+          <ResultRow label="Monthly mortgage" value={moneyExact(result.monthlyMortgage)} />
+          <ResultRow label="Cash invested" value={money(result.cashInvested)} />
+          <ResultRow label="Cap rate" value={result.capRate === null ? "—" : pct(result.capRate)} />
+          <ResultRow label="Cash-on-cash return" value={result.cashOnCash === null ? "—" : pct(result.cashOnCash)} emphasize />
+          <ResultRow label="Break-even occupancy" value={result.breakEvenOccupancy === null ? "—" : pct(result.breakEvenOccupancy)} />
+        </div>
+      </aside>
+    </div>
+  );
+}

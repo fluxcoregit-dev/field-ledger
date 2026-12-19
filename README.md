@@ -1,18 +1,8 @@
-# Folio
+# FieldLedger
 
-Folio turns a project made of separate files into one PDF you can hand in.
+FieldLedger is a set of free US calculators for money questions that broad finance sites often leave too generic: freelance self-employment tax, SaaS churn and MRR, Airbnb ROI, 1099 versus W-2 offers, rideshare net pay, S corporation salary, freelance hourly rates, and Etsy order profit.
 
-Add pictures, a Word write-up, and any PDFs. Put them in reading order — the top of the list is the first page — and download a single PDF. The files stay in your browser. Nothing is uploaded.
-
-## What you can add
-
-- Pictures: JPG, PNG, WEBP, GIF, BMP, TIFF, SVG, up to 40 MB each
-- Word documents: `.docx`, up to 40 MB each
-- PDFs up to 400 MB each, including files over 80 MB
-
-A few large PDFs can be combined in one go, up to 1 GB altogether. Each PDF is copied in whole, one file at a time, in the background, so the page stays responsive. The download is about as large as the files you added. The browser still needs spare memory for a few large files at once. Close other tabs if it runs out of memory.
-
-Older Word files (`.doc`) need to be opened and saved as Word Document (`.docx`) first. HEIC photos from an iPhone need to be exported as JPG first.
+Each calculator page includes the tool, a step-by-step explanation, a worked example, and an FAQ. Results are estimates, not tax, legal, or investment advice.
 
 ## Run it locally
 
@@ -27,11 +17,9 @@ Open the address printed in the terminal.
 
 - `npm run dev` — start the app
 - `npm run build` — production build
-- `npm test` — check file rules, Word reading, page layout, and PDF order
+- `npm test` — check calculator math
 - `npm run lint` — lint
 
-## Word files
+## Tax and fee figures
 
-A Word file keeps the formatting it was saved with: fonts, colours, alignment, tables, headers, footers, and pictures. Text boxes and a few unusual decorations can still look simpler than they do in Word.
-
-Pictures are placed on the page with [Noto Serif](https://fonts.google.com/noto/specimen/Noto+Serif) and [Noto Sans Devanagari](https://fonts.google.com/noto/specimen/Noto+Sans+Devanagari), both under the SIL Open Font License. Copies of the license are in `public/fonts`.
+Tax pages use 2026 federal figures, including the $184,500 Social Security wage base, 2026 brackets and standard deductions, and the IRS mileage rates of 72.5 cents through June 30 and 76 cents from July 1. Etsy pages use the published US listing, transaction, and payment-processing fees. See the methodology page in the app for the formulas.

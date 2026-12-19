@@ -1,0 +1,268 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "@/lib/calculators/compare";
+import { calculateEtsy } from "@/lib/calculators/etsy";
+import { money, moneyExact, num, pct } from "@/lib/format";
+import type { FilingStatus } from "@/lib/tax-2026";
+
+const statuses = [
+  { value: "single", label: "Single" },
+  { value: "mfj", label: "Married filing jointly" },
+  { value: "hoh", label: "Head of household" },
+  { value: "mfs", label: "Married filing separately" },
+];
+
+export function OfferCalculator() {
+  const [status, setStatus] = useState<FilingStatus>("single");
+  const [salary, setSalary] = useState("90000");
+  const [benefits, setBenefits] = useState("12000");
+  const [contract, setContract] = useState("120000");
+  const [expenses, setExpenses] = useState("6000");
+  const [stateRate, setStateRate] = useState("5");
+  const result = useMemo(
+    () =>
+      compareOffers({
+        filingStatus: status,
+        w2Salary: parseAmount(salary),
+        w2Benefits: parseAmount(benefits),
+        contractorPay: parseAmount(contract),
+        contractorExpenses: parseAmount(expenses),
+        stateRate: parseAmount(stateRate) / 100,
+      }),
+    [status, salary, benefits, contract, expenses, stateRate],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <SelectField id="offer-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
+        <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} />
+        <NumberField id="benefits" label="Annual value of W-2 benefits" prefix="$" value={benefits} onChange={setBenefits} hint="Health insurance, retirement match, and other benefits you would lose." />
+        <NumberField id="contract" label="1099 contract pay" prefix="$" value={contract} onChange={setContract} />
+        <NumberField id="expenses" label="Contractor business expenses" prefix="$" value={expenses} onChange={setExpenses} />
+        <NumberField id="offer-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">1099 take-home minus W-2 package</p>
+        <p className="font-heading text-4xl text-primary">{money(result.gap)}</p>
+        <div className="mt-4">
+          <ResultRow label="W-2 employee FICA" value={moneyExact(result.w2Fica)} />
+          <ResultRow label="W-2 federal income tax" value={moneyExact(result.w2IncomeTax)} />
+          <ResultRow label="W-2 package after tax, plus benefits" value={money(result.w2TakeHome)} />
+          <ResultRow label="1099 profit" value={money(result.contractorProfit)} />
+          <ResultRow label="1099 self-employment tax" value={moneyExact(result.contractorSeTax)} />
+          <ResultRow label="1099 take-home after estimated tax" value={money(result.contractorTakeHome)} emphasize />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function RideshareCalculator() {
+  const [status, setStatus] = useState<FilingStatus>("single");
+  const [payouts, setPayouts] = useState("42000");
+  const [h1, setH1] = useState("8000");
+  const [h2, setH2] = useState("9000");
+  const [cash, setCash] = useState("7500");
+  const [other, setOther] = useState("1200");
+  const [hours, setHours] = useState("1400");
+  const [method, setMethod] = useState("standard");
+  const [stateRate, setStateRate] = useState("4");
+  const result = useMemo(
+    () =>
+      rideshareNet({
+        filingStatus: status,
+        payouts: parseAmount(payouts),
+        milesH1: parseAmount(h1),
+        milesH2: parseAmount(h2),
+        cashVehicleCosts: parseAmount(cash),
+        otherExpenses: parseAmount(other),
+        hours: parseAmount(hours),
+        useStandardMileage: method === "standard",
+        stateRate: parseAmount(stateRate) / 100,
+      }),
+    [status, payouts, h1, h2, cash, other, hours, method, stateRate],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
+        <NumberField id="payouts" label="App payouts for the year" prefix="$" value={payouts} onChange={setPayouts} />
+        <NumberField id="h1" label="Business miles, Jan–Jun" value={h1} onChange={setH1} hint="2026 rate: 72.5 cents." />
+        <NumberField id="h2" label="Business miles, Jul–Dec" value={h2} onChange={setH2} hint="2026 rate: 76 cents." />
+        <NumberField id="cash" label="Actual cash vehicle costs" prefix="$" value={cash} onChange={setCash} hint="Fuel, insurance, repairs, and payments. Used for cash profit even if you deduct mileage." />
+        <NumberField id="ride-other" label="Other business expenses" prefix="$" value={other} onChange={setOther} />
+        <NumberField id="hours" label="Hours worked" value={hours} onChange={setHours} />
+        <SelectField
+          id="method"
+          label="Vehicle deduction"
+          value={method}
+          onChange={setMethod}
+          options={[
+            { value: "standard", label: "Standard mileage" },
+            { value: "actual", label: "Actual cash vehicle costs" },
+          ]}
+        />
+        <NumberField id="ride-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Cash left after estimated tax</p>
+        <p className="font-heading text-4xl text-primary">{money(result.afterTaxCash)}</p>
+        <div className="mt-4">
+          <ResultRow label="Mileage or vehicle deduction" value={moneyExact(result.mileageDeduction)} />
+          <ResultRow label="Profit used for tax" value={money(result.taxProfit)} />
+          <ResultRow label="Cash profit before income tax" value={money(result.cashProfit)} />
+          <ResultRow label="Self-employment tax" value={moneyExact(result.seTax)} />
+          <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} />
+          <ResultRow label="Quarterly set-aside" value={moneyExact(result.quarterly)} />
+          <ResultRow label="Cash per hour before tax" value={result.hourlyCash === null ? "—" : moneyExact(result.hourlyCash)} />
+          <ResultRow label="Cash per hour after tax" value={result.hourlyAfterTax === null ? "—" : moneyExact(result.hourlyAfterTax)} emphasize />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function RateCalculator() {
+  const [goal, setGoal] = useState("80000");
+  const [expenses, setExpenses] = useState("8000");
+  const [tax, setTax] = useState("28");
+  const [weeks, setWeeks] = useState("46");
+  const [hours, setHours] = useState("40");
+  const [billable, setBillable] = useState("60");
+  const result = useMemo(
+    () =>
+      freelanceRate({
+        takeHomeGoal: parseAmount(goal),
+        annualExpenses: parseAmount(expenses),
+        taxRate: parseAmount(tax) / 100,
+        weeksWorked: parseAmount(weeks),
+        hoursPerWeek: parseAmount(hours),
+        billableShare: parseAmount(billable) / 100,
+      }),
+    [goal, expenses, tax, weeks, hours, billable],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} />
+        <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
+        <NumberField id="tax-rate" label="Combined tax set-aside" suffix="%" value={tax} onChange={setTax} hint="Include self-employment tax, income tax, and state tax." />
+        <NumberField id="weeks" label="Weeks worked" value={weeks} onChange={setWeeks} />
+        <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} />
+        <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Hourly rate to charge</p>
+        <p className="font-heading text-4xl text-primary">{result.hourly === null ? "—" : moneyExact(result.hourly)}</p>
+        <div className="mt-4">
+          <ResultRow label="Gross revenue needed" value={money(result.grossNeeded)} />
+          <ResultRow label="Billable hours" value={num(result.billableHours, 0)} />
+          <ResultRow label="Day rate, 8 billable hours" value={result.dayRate === null ? "—" : money(result.dayRate)} />
+          <ResultRow label="Target weekly billings" value={result.weekly === null ? "—" : money(result.weekly)} emphasize />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function ScorpCalculator() {
+  const [status, setStatus] = useState<FilingStatus>("single");
+  const [profit, setProfit] = useState("140000");
+  const [salary, setSalary] = useState("70000");
+  const [cost, setCost] = useState("2500");
+  const result = useMemo(
+    () =>
+      sCorpSavings({
+        filingStatus: status,
+        netProfit: parseAmount(profit),
+        reasonableSalary: parseAmount(salary),
+        complianceCost: parseAmount(cost),
+      }),
+    [status, profit, salary, cost],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <SelectField id="scorp-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
+        <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} />
+        <NumberField id="scorp-salary" label="Reasonable W-2 salary" prefix="$" value={salary} onChange={setSalary} />
+        <NumberField id="scorp-cost" label="Extra payroll and filing cost" prefix="$" value={cost} onChange={setCost} />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Estimated payroll-tax difference</p>
+        <p className="font-heading text-4xl text-primary">{money(result.estimatedSavings)}</p>
+        <div className="mt-4">
+          <ResultRow label="Sole proprietor SE tax" value={moneyExact(result.solePropSeTax)} />
+          <ResultRow label="S corp employee FICA" value={moneyExact(result.employeeFica)} />
+          <ResultRow label="S corp employer FICA" value={moneyExact(result.employerFica)} />
+          <ResultRow label="Total payroll tax on salary" value={moneyExact(result.payrollTax)} />
+          <ResultRow label="Profit left after salary, employer tax, and costs" value={money(result.distribution)} emphasize />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function EtsyCalculator() {
+  const [price, setPrice] = useState("40");
+  const [ship, setShip] = useState("6");
+  const [tax, setTax] = useState("3");
+  const [cogs, setCogs] = useState("12");
+  const [shipCost, setShipCost] = useState("5.50");
+  const [ads, setAds] = useState("0");
+  const [listing, setListing] = useState("yes");
+  const result = useMemo(
+    () =>
+      calculateEtsy({
+        itemPrice: parseAmount(price),
+        shippingCharged: parseAmount(ship),
+        salesTax: parseAmount(tax),
+        cogs: parseAmount(cogs),
+        shippingCost: parseAmount(shipCost),
+        offsiteAdsRate: parseAmount(ads) / 100,
+        includeListingFee: listing === "yes",
+      }),
+    [price, ship, tax, cogs, shipCost, ads, listing],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <NumberField id="item" label="Item price" prefix="$" value={price} onChange={setPrice} />
+        <NumberField id="ship" label="Shipping charged to buyer" prefix="$" value={ship} onChange={setShip} />
+        <NumberField id="sales-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="US payment processing applies to the total including sales tax. The 6.5% transaction fee does not." />
+        <NumberField id="cogs" label="Cost of goods" prefix="$" value={cogs} onChange={setCogs} />
+        <NumberField id="ship-cost" label="Actual shipping cost" prefix="$" value={shipCost} onChange={setShipCost} />
+        <NumberField id="ads" label="Offsite Ads fee, if this sale was attributed" suffix="%" value={ads} onChange={setAds} hint="Use 15% or 12% only when the order came from an Offsite Ad. Otherwise leave 0." />
+        <SelectField
+          id="listing"
+          label="Include the $0.20 listing fee"
+          value={listing}
+          onChange={setListing}
+          options={[
+            { value: "yes", label: "Yes" },
+            { value: "no", label: "No" },
+          ]}
+        />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Profit on this order</p>
+        <p className={`font-heading text-4xl ${result.profit < 0 ? "text-destructive" : "text-primary"}`}>{moneyExact(result.profit)}</p>
+        <div className="mt-4">
+          <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
+          <ResultRow label="Transaction fee, 6.5%" value={moneyExact(result.transactionFee)} />
+          <ResultRow label="Payment processing" value={moneyExact(result.processingFee)} />
+          <ResultRow label="Offsite Ads" value={moneyExact(result.offsiteAdsFee)} />
+          <ResultRow label="Total Etsy fees" value={moneyExact(result.totalFees)} />
+          <ResultRow label="Margin on item plus shipping charged" value={result.margin === null ? "—" : pct(result.margin)} emphasize />
+        </div>
+      </aside>
+    </div>
+  );
+}

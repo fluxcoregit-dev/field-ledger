@@ -1,5 +1,5 @@
 {
-  "name": "folio",
+  "name": "fieldledger",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -13,12 +13,7 @@
     "@base-ui/react": "^1.9.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "docx-preview": "^0.4.1",
-    "html2canvas": "^1.4.1",
-    "lucide-react": "^1.92.0",
-    "mammoth": "^1.13.1",
     "next": "16.5.1",
-    "pdf-lib": "^1.17.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "^4.24.1",
@@ -31,7 +26,6 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
-    "linkedom": "^0.18.15",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"
