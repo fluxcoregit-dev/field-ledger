@@ -1,3 +1,5 @@
+import { CalculatorTransition } from "@/components/calculator/CalculatorTransition";
+
 export default function CalculatorsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <CalculatorTransition>{children}</CalculatorTransition>;
 }
