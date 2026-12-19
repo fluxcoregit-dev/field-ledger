@@ -1,4 +1,1 @@
-# Google AdSense publisher verification.
-# After AdSense approves the site, replace this comment with the line from
-# AdSense → Sites → ads.txt. Example shape only:
-# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-6919795763596634, DIRECT, f08c47fec0942fa0
