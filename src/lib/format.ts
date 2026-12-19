@@ -1,5 +1,5 @@
 export function money(value: number, digits = 0): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) value = 0;
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -13,12 +13,12 @@ export function moneyExact(value: number): string {
 }
 
 export function pct(value: number, digits = 1): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) value = 0;
   return `${(value * 100).toFixed(digits)}%`;
 }
 
 export function num(value: number, digits = 1): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) value = 0;
   return new Intl.NumberFormat("en-US", {
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,

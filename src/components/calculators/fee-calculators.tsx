@@ -17,7 +17,7 @@ export function AppStoreCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
         <NumberField id="app-price" label="Price Apple uses for commission" prefix="$" value={price} onChange={setPrice} slider={{ min: 0.99, max: 99.99, step: 1 }} hint="Enter the price net of tax Apple collects and remits." />
         <NumberField id="app-units" label="Paid units" value={units} onChange={setUnits} slider={{ min: 1, max: 5000, step: 1 }} />
@@ -34,7 +34,7 @@ export function AppStoreCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Net proceeds</p>
-        <p className="font-heading text-4xl text-primary">{moneyExact(result.net)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.net)}</p>
         <div className="mt-4">
           <ResultRow label="Gross customer price" value={moneyExact(result.gross)} />
           <ResultRow label="Apple commission" value={moneyExact(result.commission)} />
@@ -58,7 +58,7 @@ export function ProcessorCalculator() {
   const checkout = result.paypal.find((item) => item.rate.id === "paypal-checkout");
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
         <NumberField id="order-amount" label="Order amount" prefix="$" value={amount} onChange={setAmount} slider={{ min: 5, max: 500, step: 5 }} />
         <NumberField id="order-count" label="Transactions" value={transactions} onChange={setTransactions} slider={{ min: 1, max: 2000, step: 1 }} />
@@ -75,7 +75,7 @@ export function ProcessorCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Stripe fees</p>
-        <p className="font-heading text-4xl text-primary">{moneyExact(result.stripe.fees)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.stripe.fees)}</p>
         <div className="mt-4">
           <ResultRow label="Gross sales" value={moneyExact(result.stripe.gross)} />
           <ResultRow label="Stripe net" value={moneyExact(result.stripe.net)} />
@@ -84,7 +84,7 @@ export function ProcessorCalculator() {
           ))}
           <ResultRow
             label="PayPal Checkout minus Stripe"
-            value={checkout ? moneyExact(checkout.fees - result.stripe.fees) : "—"}
+            value={moneyExact(checkout ? checkout.fees - result.stripe.fees : 0)}
             emphasize
           />
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { NumberField, PresetButtons, ResultRow, SelectField, parseAmount } from "@/components/fields";
 import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "@/lib/calculators/compare";
 import { calculateEtsy } from "@/lib/calculators/etsy";
 import { money, moneyExact, num, pct } from "@/lib/format";
@@ -35,7 +35,7 @@ export function OfferCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="offer-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} />
@@ -46,7 +46,7 @@ export function OfferCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">1099 take-home minus W-2 package</p>
-        <p className="font-heading text-4xl text-primary">{money(result.gap)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.gap)}</p>
         <div className="mt-4">
           <ResultRow label="W-2 employee FICA" value={moneyExact(result.w2Fica)} />
           <ResultRow label="W-2 federal income tax" value={moneyExact(result.w2IncomeTax)} />
@@ -87,7 +87,7 @@ export function RideshareCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="payouts" label="App payouts for the year" prefix="$" value={payouts} onChange={setPayouts} />
@@ -110,7 +110,7 @@ export function RideshareCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Cash left after estimated tax</p>
-        <p className="font-heading text-4xl text-primary">{money(result.afterTaxCash)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.afterTaxCash)}</p>
         <div className="mt-4">
           <ResultRow label="Mileage or vehicle deduction" value={moneyExact(result.mileageDeduction)} />
           <ResultRow label="Profit used for tax" value={money(result.taxProfit)} />
@@ -118,8 +118,8 @@ export function RideshareCalculator() {
           <ResultRow label="Self-employment tax" value={moneyExact(result.seTax)} />
           <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} />
           <ResultRow label="Quarterly set-aside" value={moneyExact(result.quarterly)} />
-          <ResultRow label="Cash per hour before tax" value={result.hourlyCash === null ? "—" : moneyExact(result.hourlyCash)} />
-          <ResultRow label="Cash per hour after tax" value={result.hourlyAfterTax === null ? "—" : moneyExact(result.hourlyAfterTax)} emphasize />
+          <ResultRow label="Cash per hour before tax" value={moneyExact(result.hourlyCash ?? 0)} />
+          <ResultRow label="Cash per hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
         </div>
       </aside>
     </div>
@@ -147,23 +147,34 @@ export function RateCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} />
         <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
         <NumberField id="tax-rate" label="Combined tax set-aside" suffix="%" value={tax} onChange={setTax} hint="Include self-employment tax, income tax, and state tax." slider={{ min: 10, max: 45, step: 1 }} />
+        <PresetButtons
+          label="Common set-aside rates"
+          value={tax}
+          onChange={setTax}
+          options={[
+            { value: "15", label: "15%" },
+            { value: "20", label: "20%" },
+            { value: "25", label: "25%" },
+            { value: "30", label: "30%" },
+          ]}
+        />
         <NumberField id="weeks" label="Weeks worked" value={weeks} onChange={setWeeks} />
         <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} />
         <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} slider={{ min: 20, max: 90, step: 1 }} />
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Hourly rate to charge</p>
-        <p className="font-heading text-4xl text-primary">{result.hourly === null ? "—" : moneyExact(result.hourly)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.hourly ?? 0)}</p>
         <div className="mt-4">
           <ResultRow label="Gross revenue needed" value={money(result.grossNeeded)} />
           <ResultRow label="Billable hours" value={num(result.billableHours, 0)} />
-          <ResultRow label="Day rate, 8 billable hours" value={result.dayRate === null ? "—" : money(result.dayRate)} />
-          <ResultRow label="Target weekly billings" value={result.weekly === null ? "—" : money(result.weekly)} emphasize />
+          <ResultRow label="Day rate, 8 billable hours" value={money(result.dayRate ?? 0)} />
+          <ResultRow label="Target weekly billings" value={money(result.weekly ?? 0)} emphasize />
         </div>
       </aside>
     </div>
@@ -187,7 +198,7 @@ export function ScorpCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="scorp-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} />
@@ -196,7 +207,7 @@ export function ScorpCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Estimated payroll-tax difference</p>
-        <p className="font-heading text-4xl text-primary">{money(result.estimatedSavings)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.estimatedSavings)}</p>
         <div className="mt-4">
           <ResultRow label="Sole proprietor SE tax" value={moneyExact(result.solePropSeTax)} />
           <ResultRow label="S corp employee FICA" value={moneyExact(result.employeeFica)} />
@@ -232,7 +243,7 @@ export function EtsyCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="item" label="Item price" prefix="$" value={price} onChange={setPrice} />
         <NumberField id="ship" label="Shipping charged to buyer" prefix="$" value={ship} onChange={setShip} />
@@ -253,14 +264,14 @@ export function EtsyCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Profit on this order</p>
-        <p className={`font-heading text-4xl ${result.profit < 0 ? "text-destructive" : "text-primary"}`}>{moneyExact(result.profit)}</p>
+        <p className={`font-heading text-4xl font-bold ${result.profit < 0 ? "text-destructive" : "text-emerald-700"}`}>{moneyExact(result.profit)}</p>
         <div className="mt-4">
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
           <ResultRow label="Transaction fee, 6.5%" value={moneyExact(result.transactionFee)} />
           <ResultRow label="Payment processing" value={moneyExact(result.processingFee)} />
           <ResultRow label="Offsite Ads" value={moneyExact(result.offsiteAdsFee)} />
           <ResultRow label="Total Etsy fees" value={moneyExact(result.totalFees)} />
-          <ResultRow label="Margin on item plus shipping charged" value={result.margin === null ? "—" : pct(result.margin)} emphasize />
+          <ResultRow label="Margin on item plus shipping charged" value={pct(result.margin ?? 0)} emphasize />
         </div>
       </aside>
     </div>

@@ -9,7 +9,7 @@ export default function HomePage() {
         Calculators for the money questions general finance sites skip.
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-        Estimate freelance self-employment tax, compare a processor fee, price an App Store sale, or read one month of SaaS retention. Each tool shows the math, a worked example, and the limits of the result.
+        Pick a calculator, enter your numbers, and read the result on the same page.
       </p>
       <div id="calculators" className="mt-10 grid gap-10">
         {calculatorCategories.map((category) => (

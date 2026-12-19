@@ -37,7 +37,7 @@ export function TokenCalculator() {
   const cheaper = leftCost.monthly <= rightCost.monthly ? leftCost.model.name : rightCost.model.name;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="left-model" label="First model" value={left} onChange={setLeft} options={modelOptions} />
         <SelectField id="right-model" label="Second model" value={right} onChange={setRight} options={modelOptions} />
@@ -48,7 +48,7 @@ export function TokenCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Lower monthly token cost</p>
-        <p className="font-heading text-4xl text-primary">{cheaper}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{cheaper}</p>
         <div className="mt-4">
           <ResultRow label={`${leftCost.model.name} per request`} value={moneyExact(leftCost.perRequest)} />
           <ResultRow label={`${leftCost.model.name} per month`} value={money(leftCost.monthly)} emphasize />
@@ -85,7 +85,7 @@ export function EtsyDigitalCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="digital-price" label="Download price" prefix="$" value={price} onChange={setPrice} slider={{ min: 1, max: 40, step: 0.5 }} />
         <NumberField id="digital-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="Processing includes sales tax. The 6.5% transaction fee does not, for a US seller." />
@@ -105,13 +105,13 @@ export function EtsyDigitalCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Profit on one download</p>
-        <p className={`font-heading text-4xl ${result.profit < 0 ? "text-destructive" : "text-primary"}`}>{moneyExact(result.profit)}</p>
+        <p className={`font-heading text-4xl font-bold ${result.profit < 0 ? "text-destructive" : "text-emerald-700"}`}>{moneyExact(result.profit)}</p>
         <div className="mt-4">
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
           <ResultRow label="Transaction fee, 6.5%" value={moneyExact(result.transactionFee)} />
           <ResultRow label="Payment processing" value={moneyExact(result.processingFee)} />
           <ResultRow label="Offsite Ads" value={moneyExact(result.offsiteAdsFee)} />
-          <ResultRow label="Fees as a share of price" value={result.feeShare === null ? "—" : pct(result.feeShare)} />
+          <ResultRow label="Fees as a share of price" value={pct(result.feeShare ?? 0)} />
           <ResultRow label="Monthly profit at this volume" value={money(result.monthlyProfit)} emphasize />
         </div>
       </aside>
@@ -150,7 +150,7 @@ export function DoorDashCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="dash-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="base" label="Base pay" prefix="$" value={base} onChange={setBase} />
@@ -166,7 +166,7 @@ export function DoorDashCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Cash left after gas, other costs, and estimated tax</p>
-        <p className="font-heading text-4xl text-primary">{money(result.afterTax)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.afterTax)}</p>
         <div className="mt-4">
           <ResultRow label="Total DoorDash pay" value={money(result.payouts)} />
           <ResultRow label="Gallons used" value={num(result.gallons, 1)} />
@@ -177,7 +177,7 @@ export function DoorDashCalculator() {
           <ResultRow label="Self-employment tax" value={moneyExact(result.seTax)} />
           <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} />
           <ResultRow label="Quarterly set-aside" value={moneyExact(result.quarterly)} />
-          <ResultRow label="Cash per online hour after tax" value={result.hourlyAfterTax === null ? "—" : moneyExact(result.hourlyAfterTax)} emphasize />
+          <ResultRow label="Cash per online hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
         </div>
       </aside>
     </div>

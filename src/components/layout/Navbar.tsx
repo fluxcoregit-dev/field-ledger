@@ -17,7 +17,7 @@ export function Navbar() {
           <label className="flex items-center gap-2">
             <span className="sr-only">Open a calculator</span>
             <select
-              className="h-9 max-w-[14rem] rounded-lg border border-input bg-card px-2 text-sm"
+              className="h-11 max-w-[14rem] rounded-lg border border-input bg-card px-2 text-sm"
               defaultValue=""
               onChange={(event) => {
                 if (event.target.value) router.push(`/calculators/${event.target.value}`);

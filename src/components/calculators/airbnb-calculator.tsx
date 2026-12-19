@@ -55,7 +55,7 @@ export function AirbnbCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="price" label="Purchase price" prefix="$" value={price} onChange={setPrice} />
         <NumberField id="down" label="Down payment" suffix="%" value={down} onChange={setDown} />
@@ -80,16 +80,16 @@ export function AirbnbCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Annual cash flow after debt</p>
-        <p className={`font-heading text-4xl ${result.cashFlow < 0 ? "text-destructive" : "text-primary"}`}>{money(result.cashFlow)}</p>
+        <p className={`font-heading text-4xl font-bold ${result.cashFlow < 0 ? "text-destructive" : "text-emerald-700"}`}>{money(result.cashFlow)}</p>
         <div className="mt-4">
           <ResultRow label="Gross booking revenue" value={money(result.grossRevenue)} />
           <ResultRow label="Operating costs" value={money(result.operatingCosts)} />
           <ResultRow label="Net operating income" value={money(result.noi)} />
           <ResultRow label="Monthly mortgage" value={moneyExact(result.monthlyMortgage)} />
           <ResultRow label="Cash invested" value={money(result.cashInvested)} />
-          <ResultRow label="Cap rate" value={result.capRate === null ? "—" : pct(result.capRate)} />
-          <ResultRow label="Cash-on-cash return" value={result.cashOnCash === null ? "—" : pct(result.cashOnCash)} emphasize />
-          <ResultRow label="Break-even occupancy" value={result.breakEvenOccupancy === null ? "—" : pct(result.breakEvenOccupancy)} />
+          <ResultRow label="Cap rate" value={pct(result.capRate ?? 0)} />
+          <ResultRow label="Cash-on-cash return" value={pct(result.cashOnCash ?? 0)} emphasize />
+          <ResultRow label="Break-even occupancy" value={pct(result.breakEvenOccupancy ?? 0)} />
         </div>
       </aside>
     </div>

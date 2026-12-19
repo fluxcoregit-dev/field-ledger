@@ -39,10 +39,10 @@ export function NumberField({
           inputMode="decimal"
           type="number"
           step={step}
-          min={min}
+          min={min ?? 0}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className={`h-10 bg-card ${prefix ? "pl-7" : ""} ${suffix ? "pr-10" : ""}`}
+          className={`h-11 bg-card ${prefix ? "pl-7" : ""} ${suffix ? "pr-10" : ""}`}
         />
         {suffix ? (
           <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground">
@@ -59,7 +59,7 @@ export function NumberField({
           value={Number.isFinite(Number(value)) ? Number(value) : slider.min}
           onChange={(event) => onChange(event.target.value)}
           aria-label={`${label} slider`}
-          className="mt-1 w-full accent-primary"
+          className="mt-1 h-11 w-full accent-primary"
         />
       ) : null}
       {hint ? <span className="text-xs leading-5 text-muted-foreground">{hint}</span> : null}
@@ -87,7 +87,7 @@ export function SelectField({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-10 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -101,7 +101,38 @@ export function SelectField({
 
 export function parseAmount(value: string): number {
   const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return parsed;
+}
+
+export function PresetButtons({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="grid gap-1.5 sm:col-span-2">
+      <span className="text-sm font-medium">{label}</span>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            onClick={() => onChange(option.value)}
+            className={`min-h-11 rounded-lg border px-3 text-sm ${value === option.value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function ResultRow({ label, value, emphasize = false }: { label: string; value: string; emphasize?: boolean }) {

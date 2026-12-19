@@ -31,7 +31,7 @@ export function SaasCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="start-mrr" label="Starting MRR" prefix="$" value={startingMrr} onChange={setStartingMrr} />
         <NumberField id="new-mrr" label="New MRR" prefix="$" value={newMrr} onChange={setNewMrr} />
@@ -44,18 +44,18 @@ export function SaasCalculator() {
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Ending MRR</p>
-        <p className="font-heading text-4xl text-primary">{money(result.endingMrr)}</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.endingMrr)}</p>
         <div className="mt-4">
           <ResultRow label="ARR run rate" value={money(result.arr)} />
           <ResultRow label="Net new MRR" value={money(result.netNewMrr)} />
-          <ResultRow label="Customer churn" value={result.customerChurn === null ? "—" : pct(result.customerChurn)} />
-          <ResultRow label="Annualized customer churn" value={result.annualizedCustomerChurn === null ? "—" : pct(result.annualizedCustomerChurn)} />
-          <ResultRow label="Gross revenue churn" value={result.grossRevenueChurn === null ? "—" : pct(result.grossRevenueChurn)} />
-          <ResultRow label="Net revenue churn" value={result.netRevenueChurn === null ? "—" : pct(result.netRevenueChurn)} />
-          <ResultRow label="Gross revenue retention" value={result.grr === null ? "—" : pct(result.grr)} />
-          <ResultRow label="Net revenue retention" value={result.nrr === null ? "—" : pct(result.nrr)} emphasize />
-          <ResultRow label="Average revenue per account" value={result.arpa === null ? "—" : money(result.arpa)} />
-          <ResultRow label="Simple lifetime value" value={result.simpleLtv === null ? "—" : money(result.simpleLtv)} />
+          <ResultRow label="Customer churn" value={pct(result.customerChurn ?? 0)} />
+          <ResultRow label="Annualized customer churn" value={pct(result.annualizedCustomerChurn ?? 0)} />
+          <ResultRow label="Gross revenue churn" value={pct(result.grossRevenueChurn ?? 0)} />
+          <ResultRow label="Net revenue churn" value={pct(result.netRevenueChurn ?? 0)} />
+          <ResultRow label="Gross revenue retention" value={pct(result.grr ?? 0)} />
+          <ResultRow label="Net revenue retention" value={pct(result.nrr ?? 0)} emphasize />
+          <ResultRow label="Average revenue per account" value={money(result.arpa ?? 0)} />
+          <ResultRow label="Simple lifetime value" value={money(result.simpleLtv ?? 0)} />
         </div>
       </aside>
     </div>

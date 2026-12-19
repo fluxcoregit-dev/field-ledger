@@ -44,7 +44,7 @@ export function CalculatorArticle({ slug }: { slug: string }) {
   };
 
   return (
-    <article className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+    <article className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <p className="text-sm text-muted-foreground">
         <Link href="/" className="hover:text-primary">
@@ -52,8 +52,8 @@ export function CalculatorArticle({ slug }: { slug: string }) {
         </Link>{" "}
         / {calculator.shortTitle}
       </p>
-      <h1 className="mt-3 max-w-3xl font-heading text-4xl leading-tight">{calculator.title}</h1>
-      <p className="mt-3 max-w-3xl text-lg leading-8 text-muted-foreground">{calculator.description}</p>
+      <h1 className="mt-2 max-w-3xl font-heading text-3xl leading-tight sm:text-4xl">{calculator.title}</h1>
+      <p className="mt-2 max-w-3xl text-base leading-7 text-muted-foreground">{calculator.description}</p>
       <CalculatorShell>
         <CalculatorFor slug={slug} />
       </CalculatorShell>
