@@ -249,5 +249,5 @@ export function relatedCalculators(slug: string, limit = 3) {
 }
 
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://fieldledger.com").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://fieldledger.online").replace(/\/$/, "");
 }

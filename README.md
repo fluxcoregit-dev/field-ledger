@@ -24,7 +24,7 @@ Open the address printed in the terminal.
 
 Ad slots stay hidden until both `NEXT_PUBLIC_ADSENSE_CLIENT` and `NEXT_PUBLIC_ADSENSE_SLOT` are set. After AdSense approval, put the publisher line in `public/ads.txt`. See `.env.example`.
 
-Set `NEXT_PUBLIC_SITE_URL` to the public origin, such as `https://fieldledger.com`. Canonical URLs, the sitemap, and robots.txt use that value.
+The public site is `https://fieldledger.online`. Set `NEXT_PUBLIC_SITE_URL` to that origin in production. Canonical URLs, the sitemap, and robots.txt use that value.
 
 ## Tax and fee figures
 
