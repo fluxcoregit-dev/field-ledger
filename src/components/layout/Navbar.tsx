@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { FieldLedgerLogo } from "@/components/brand/FieldLedgerLogo";
 import { calculators } from "@/config/calculators";
 
 export function Navbar() {
@@ -13,8 +14,8 @@ export function Navbar() {
   return (
     <header className="border-b border-stone-300 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-        <Link href="/" className="font-serif text-xl font-medium tracking-[-0.02em] text-primary">
-          FieldLedger
+        <Link href="/" aria-label="FieldLedger home" className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-stone-900/30">
+          <FieldLedgerLogo showAxiom />
         </Link>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           <label className="flex items-center gap-2">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FieldLedgerLogo } from "@/components/brand/FieldLedgerLogo";
 
 const taxAndWork = [
   { href: "/calculators/freelance-self-employment-tax", label: "Freelance SE tax" },
@@ -50,7 +51,7 @@ export function Footer() {
     <footer className="mt-auto bg-stone-950 text-stone-300">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="font-serif text-lg font-medium text-white">FieldLedger</p>
+          <FieldLedgerLogo variant="light" showAxiom />
           <p className="mt-2 font-sans text-sm font-normal leading-[1.65] text-stone-400">
             FieldLedger publishes US calculators for freelance tax, contract offers, driver pay, and marketplace fees. Every result is an estimate for planning, not tax, legal, or investment advice.
           </p>

@@ -120,6 +120,17 @@
   color: #1c1917;
 }
 
+.brand-accent {
+  transform-box: view-box;
+  transform-origin: 9.5px 24px;
+  transition: transform 200ms ease;
+}
+
+.brand-lockup:hover .brand-accent,
+a:focus-visible .brand-accent {
+  transform: scaleX(1.22);
+}
+
 .ledger-panel {
   border: 1px solid #d6d3d1;
   border-radius: 6px;
