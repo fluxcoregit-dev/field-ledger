@@ -32,7 +32,7 @@ export function SaasCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="start-mrr" label="Starting MRR" prefix="$" value={startingMrr} onChange={setStartingMrr} />
         <NumberField id="new-mrr" label="New MRR" prefix="$" value={newMrr} onChange={setNewMrr} />
         <NumberField id="exp-mrr" label="Expansion MRR" prefix="$" value={expansionMrr} onChange={setExpansionMrr} hint="Upgrades and seat adds from customers you already had." />

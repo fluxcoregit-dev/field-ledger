@@ -29,3 +29,30 @@ export function clampNumber(value: number, min = 0): number {
   if (!Number.isFinite(value)) return min;
   return Math.max(min, value);
 }
+
+export function parseAmount(value: string): number {
+  const cleaned = value.replace(/[$,\s]/g, "");
+  if (cleaned === "" || cleaned === ".") return 0;
+  const parsed = Number(cleaned);
+  if (!Number.isFinite(parsed) || parsed < 0) return 0;
+  return parsed;
+}
+
+export function sanitizeAmountInput(value: string): string {
+  const cleaned = value.replace(/[^0-9.]/g, "");
+  const dot = cleaned.indexOf(".");
+  if (dot === -1) return cleaned;
+  return `${cleaned.slice(0, dot + 1)}${cleaned.slice(dot + 1).replace(/\./g, "")}`;
+}
+
+export function formatCurrencyInput(value: string): string {
+  if (value.trim() === "") return "";
+  return new Intl.NumberFormat("en-US", {
+    maximumFractionDigits: 2,
+  }).format(parseAmount(value));
+}
+
+export function wholeDollars(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.round(value);
+}

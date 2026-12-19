@@ -18,7 +18,7 @@ export function AppStoreCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
         <NumberField id="app-price" label="Price Apple uses for commission" prefix="$" value={price} onChange={setPrice} slider={{ min: 0.99, max: 99.99, step: 1 }} hint="Enter the price net of tax Apple collects and remits." />
         <NumberField id="app-units" label="Paid units" value={units} onChange={setUnits} slider={{ min: 1, max: 5000, step: 1 }} />
         <SelectField
@@ -59,7 +59,7 @@ export function ProcessorCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
         <NumberField id="order-amount" label="Order amount" prefix="$" value={amount} onChange={setAmount} slider={{ min: 5, max: 500, step: 5 }} />
         <NumberField id="order-count" label="Transactions" value={transactions} onChange={setTransactions} slider={{ min: 1, max: 2000, step: 1 }} />
         <SelectField

@@ -56,7 +56,7 @@ export function AirbnbCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="price" label="Purchase price" prefix="$" value={price} onChange={setPrice} />
         <NumberField id="down" label="Down payment" suffix="%" value={down} onChange={setDown} />
         <NumberField id="closing" label="Closing costs" prefix="$" value={closing} onChange={setClosing} />

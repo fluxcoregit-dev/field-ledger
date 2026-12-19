@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, PresetButtons, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { NumberField, PresetButtons, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
 import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "@/lib/calculators/compare";
 import { calculateEtsy } from "@/lib/calculators/etsy";
-import { money, moneyExact, num, pct } from "@/lib/format";
+import { money, moneyExact, num, pct, wholeDollars } from "@/lib/format";
 import type { FilingStatus } from "@/lib/tax-2026";
 
 const statuses = [
@@ -21,22 +21,38 @@ export function OfferCalculator() {
   const [contract, setContract] = useState("120000");
   const [expenses, setExpenses] = useState("6000");
   const [stateRate, setStateRate] = useState("5");
+  const salaryAmount = wholeDollars(parseAmount(salary));
+  const benefitsAmount = wholeDollars(parseAmount(benefits));
+  const contractAmount = wholeDollars(parseAmount(contract));
+  const expensesAmount = wholeDollars(parseAmount(expenses));
   const result = useMemo(
     () =>
       compareOffers({
         filingStatus: status,
-        w2Salary: parseAmount(salary),
-        w2Benefits: parseAmount(benefits),
-        contractorPay: parseAmount(contract),
-        contractorExpenses: parseAmount(expenses),
+        w2Salary: salaryAmount,
+        w2Benefits: benefitsAmount,
+        contractorPay: contractAmount,
+        contractorExpenses: expensesAmount,
         stateRate: parseAmount(stateRate) / 100,
       }),
-    [status, salary, benefits, contract, expenses, stateRate],
+    [status, salaryAmount, benefitsAmount, contractAmount, expensesAmount, stateRate],
   );
+
+  const w2Fica = wholeDollars(result.w2Fica);
+  const w2Federal = wholeDollars(result.w2IncomeTax);
+  const w2State = wholeDollars(result.w2StateTax);
+  const w2Package = salaryAmount - w2Fica - w2Federal - w2State + benefitsAmount;
+  const contractorProfit = Math.max(0, contractAmount - expensesAmount);
+  const contractorSeTax = wholeDollars(result.contractorSeTax);
+  const contractorIncomeTax = wholeDollars(result.contractorIncomeTax + result.contractorStateTax);
+  const contractorTakeHome = contractorProfit - contractorSeTax - contractorIncomeTax;
+  const gap = contractorTakeHome - w2Package;
+  const contractorAhead = gap > 0;
+  const w2Ahead = gap < 0;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start items-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="offer-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} />
         <NumberField id="benefits" label="Annual value of W-2 benefits" prefix="$" value={benefits} onChange={setBenefits} hint="Health insurance, retirement match, and other benefits you would lose." />
@@ -45,15 +61,35 @@ export function OfferCalculator() {
         <NumberField id="offer-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">1099 take-home minus W-2 package</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.gap)}</p>
+        <p className={`text-sm ${contractorAhead ? "text-emerald-800" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
+          {contractorAhead
+            ? `1099 take-home minus W-2 package: +${money(gap)}`
+            : w2Ahead
+              ? `W-2 package beats 1099 by ${money(-gap)}`
+              : "1099 take-home and W-2 package match"}
+        </p>
+        <p className={`font-heading text-4xl font-bold ${contractorAhead ? "text-emerald-700" : w2Ahead ? "text-amber-800" : "text-foreground"}`}>
+          {contractorAhead ? `+${money(gap)}` : w2Ahead ? money(-gap) : money(0)}
+        </p>
         <div className="mt-4">
-          <ResultRow label="W-2 employee FICA" value={moneyExact(result.w2Fica)} />
-          <ResultRow label="W-2 federal income tax" value={moneyExact(result.w2IncomeTax)} />
-          <ResultRow label="W-2 package after tax, plus benefits" value={money(result.w2TakeHome)} />
-          <ResultRow label="1099 profit" value={money(result.contractorProfit)} />
-          <ResultRow label="1099 self-employment tax" value={moneyExact(result.contractorSeTax)} />
-          <ResultRow label="1099 take-home after estimated tax" value={money(result.contractorTakeHome)} emphasize />
+          <ResultSection title="W-2 Breakdown" />
+          <ResultRow label="W-2 salary" value={money(salaryAmount)} />
+          <ResultRow label="W-2 employee FICA" value={money(w2Fica)} />
+          <ResultRow label="W-2 federal income tax" value={money(w2Federal)} />
+          <ResultRow label="W-2 state income tax" value={money(w2State)} />
+          <ResultRow label="Annual value of W-2 benefits" value={money(benefitsAmount)} />
+          <ResultRow label="W-2 package after tax + benefits" value={money(w2Package)} emphasize />
+          <div className="my-3 border-t border-border" />
+          <ResultSection title="1099 Breakdown" />
+          <ResultRow label="1099 contract pay" value={money(contractAmount)} />
+          <ResultRow label="Contractor business expenses" value={money(expensesAmount)} />
+          <ResultRow label="1099 net profit (after expenses)" value={money(contractorProfit)} />
+          <ResultRow label="1099 self-employment tax" value={money(contractorSeTax)} />
+          <ResultRow label="1099 federal & state income tax" value={money(contractorIncomeTax)} />
+          <p className="pb-1 text-xs leading-5 text-muted-foreground">
+            Income tax uses the deductible half of self-employment tax and the QBI deduction when it applies.
+          </p>
+          <ResultRow label="1099 take-home after estimated tax" value={money(contractorTakeHome)} emphasize />
         </div>
       </aside>
     </div>
@@ -88,7 +124,7 @@ export function RideshareCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="payouts" label="App payouts for the year" prefix="$" value={payouts} onChange={setPayouts} />
         <NumberField id="h1" label="Business miles, Jan–Jun" value={h1} onChange={setH1} hint="2026 rate: 72.5 cents." />
@@ -148,7 +184,7 @@ export function RateCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} />
         <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
         <NumberField id="tax-rate" label="Combined tax set-aside" suffix="%" value={tax} onChange={setTax} hint="Include self-employment tax, income tax, and state tax." slider={{ min: 10, max: 45, step: 1 }} />
@@ -199,7 +235,7 @@ export function ScorpCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="scorp-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} />
         <NumberField id="scorp-salary" label="Reasonable W-2 salary" prefix="$" value={salary} onChange={setSalary} />
@@ -244,7 +280,7 @@ export function EtsyCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="item" label="Item price" prefix="$" value={price} onChange={setPrice} />
         <NumberField id="ship" label="Shipping charged to buyer" prefix="$" value={ship} onChange={setShip} />
         <NumberField id="sales-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="US payment processing applies to the total including sales tax. The 6.5% transaction fee does not." />

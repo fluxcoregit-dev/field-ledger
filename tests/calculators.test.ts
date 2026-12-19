@@ -8,6 +8,7 @@ import { doordashNet, etsyDigitalProfit, tokenCost } from "../src/lib/calculator
 import { mileageDeduction } from "../src/lib/calculators/mileage";
 import { calculateSaas } from "../src/lib/calculators/saas";
 import { estimateFederalTax, incomeTax, selfEmploymentTax } from "../src/lib/tax-2026";
+import { formatCurrencyInput, parseAmount, sanitizeAmountInput, wholeDollars } from "../src/lib/format";
 
 describe("2026 self-employment tax", () => {
   it("matches the Schedule SE example for $80,000 of profit", () => {
@@ -138,6 +139,12 @@ describe("other niche calculators", () => {
     });
     assert.ok(result.w2TakeHome > 0);
     assert.ok(result.contractorSeTax > 0);
+    assert.ok(result.w2StateTax > 0);
+    assert.ok(result.contractorIncomeTax > 0);
+    assert.equal(
+      Math.round(result.contractorProfit - result.contractorSeTax - result.contractorIncomeTax - result.contractorStateTax),
+      Math.round(result.contractorTakeHome),
+    );
   });
 
   it("estimates rideshare cash and tax profit separately", () => {
@@ -239,5 +246,18 @@ describe("other niche calculators", () => {
     const checkout = result.paypal.find((item) => item.rate.id === "paypal-checkout");
     assert.equal(result.stripe.fees, 350);
     assert.equal(checkout?.fees, 448);
+  });
+});
+
+describe("amount parsing", () => {
+  it("reads comma-formatted currency and treats blanks as zero", () => {
+    assert.equal(parseAmount(""), 0);
+    assert.equal(parseAmount("."), 0);
+    assert.equal(parseAmount("120,000"), 120000);
+    assert.equal(parseAmount("$6,885"), 6885);
+    assert.equal(sanitizeAmountInput("$120,000.50"), "120000.50");
+    assert.equal(formatCurrencyInput("120000"), "120,000");
+    assert.equal(formatCurrencyInput(""), "");
+    assert.equal(wholeDollars(6885.4), 6885);
   });
 });

@@ -40,7 +40,7 @@ export function TaxCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="profit" label="Schedule C net profit" prefix="$" value={profit} onChange={setProfit} hint="Income minus business expenses, not gross 1099 totals." slider={{ min: 0, max: 250000, step: 1000 }} />
         <PresetButtons

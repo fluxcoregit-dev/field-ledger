@@ -1,6 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { formatCurrencyInput, parseAmount, sanitizeAmountInput } from "@/lib/format";
+
+export { parseAmount };
 
 export function NumberField({
   id,
@@ -10,8 +14,6 @@ export function NumberField({
   onChange,
   prefix,
   suffix,
-  step = "any",
-  min,
   slider,
 }: {
   id: string;
@@ -21,49 +23,51 @@ export function NumberField({
   onChange: (value: string) => void;
   prefix?: string;
   suffix?: string;
-  step?: string;
-  min?: number;
   slider?: { min: number; max: number; step: number };
 }) {
+  const currency = prefix === "$";
+  const [focused, setFocused] = useState(false);
+  const shown = currency && !focused ? formatCurrencyInput(value) : value;
+  const sliderValue = parseAmount(value);
+
   return (
-    <label className="grid gap-1.5" htmlFor={id}>
-      <span className="text-sm font-medium text-foreground">{label}</span>
-      <span className="relative block">
+    <div className="grid content-start gap-1.5 self-start">
+      <label className="text-sm font-medium text-foreground" htmlFor={id}>
+        {label}
+      </label>
+      <div className="flex h-11 items-center rounded-lg border border-input bg-card px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         {prefix ? (
-          <span className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-sm text-muted-foreground">
-            {prefix}
-          </span>
+          <span className="shrink-0 select-none pr-1.5 text-sm text-muted-foreground">{prefix}</span>
         ) : null}
         <Input
           id={id}
           inputMode="decimal"
-          type="number"
-          step={step}
-          min={min ?? 0}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className={`h-11 bg-card ${prefix ? "pl-7" : ""} ${suffix ? "pr-10" : ""}`}
+          type="text"
+          autoComplete="off"
+          value={shown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(event) => onChange(sanitizeAmountInput(event.target.value))}
+          className="h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-sm dark:bg-transparent"
         />
         {suffix ? (
-          <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground">
-            {suffix}
-          </span>
+          <span className="shrink-0 select-none pl-1.5 text-sm text-muted-foreground">{suffix}</span>
         ) : null}
-      </span>
+      </div>
       {slider ? (
         <input
           type="range"
           min={slider.min}
           max={slider.max}
           step={slider.step}
-          value={Number.isFinite(Number(value)) ? Number(value) : slider.min}
+          value={Number.isFinite(sliderValue) ? sliderValue : slider.min}
           onChange={(event) => onChange(event.target.value)}
           aria-label={`${label} slider`}
           className="mt-1 h-11 w-full accent-primary"
         />
       ) : null}
-      {hint ? <span className="text-xs leading-5 text-muted-foreground">{hint}</span> : null}
-    </label>
+      {hint ? <p className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}
+    </div>
   );
 }
 
@@ -81,8 +85,10 @@ export function SelectField({
   options: { value: string; label: string }[];
 }) {
   return (
-    <label className="grid gap-1.5" htmlFor={id}>
-      <span className="text-sm font-medium">{label}</span>
+    <div className="grid content-start gap-1.5 self-start">
+      <label className="text-sm font-medium" htmlFor={id}>
+        {label}
+      </label>
       <select
         id={id}
         value={value}
@@ -95,14 +101,8 @@ export function SelectField({
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
-}
-
-export function parseAmount(value: string): number {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed < 0) return 0;
-  return parsed;
 }
 
 export function PresetButtons({
@@ -142,4 +142,8 @@ export function ResultRow({ label, value, emphasize = false }: { label: string; 
       <span className={`text-right font-medium ${emphasize ? "font-heading text-xl text-primary" : ""}`}>{value}</span>
     </div>
   );
+}
+
+export function ResultSection({ title }: { title: string }) {
+  return <h2 className="pt-1 font-heading text-lg text-foreground">{title}</h2>;
 }
