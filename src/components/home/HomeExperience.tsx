@@ -1,20 +1,123 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentType } from "react";
+import {
+  Bike,
+  Building2,
+  Car,
+  Clock3,
+  Cpu,
+  CreditCard,
+  Download,
+  House,
+  Receipt,
+  Scale,
+  ShoppingBag,
+  Smartphone,
+  TrendingUp,
+} from "lucide-react";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { calculators, type CalculatorCategory } from "@/config/calculators";
 import { money } from "@/lib/format";
 import { estimateFederalTax } from "@/lib/tax-2026";
 
-const index: { number: string; title: string; category: CalculatorCategory; filter: string }[] = [
-  { number: "01", title: "Tax & Offers", category: "Tax and offers", filter: "Tax & Offers" },
-  { number: "02", title: "Gig & Driving", category: "Driving", filter: "Driving" },
-  { number: "03", title: "Marketplaces & Fees", category: "Marketplaces and payments", filter: "Marketplaces" },
-  { number: "04", title: "SaaS & AI", category: "Business", filter: "SaaS & AI" },
+const index: {
+  number: string;
+  title: string;
+  category: CalculatorCategory;
+  filter: string;
+  badge: string;
+  tint: string;
+  hover: string;
+  icon: string;
+}[] = [
+  {
+    number: "01",
+    title: "Tax & Offers",
+    category: "Tax and offers",
+    filter: "Tax & Offers",
+    badge: "bg-emerald-600",
+    tint: "bg-emerald-50",
+    hover: "hover:border-emerald-500",
+    icon: "text-emerald-700",
+  },
+  {
+    number: "02",
+    title: "Gig & Driving",
+    category: "Driving",
+    filter: "Driving",
+    badge: "bg-amber-600",
+    tint: "bg-amber-50",
+    hover: "hover:border-amber-500",
+    icon: "text-amber-700",
+  },
+  {
+    number: "03",
+    title: "Marketplaces & Fees",
+    category: "Marketplaces and payments",
+    filter: "Marketplaces",
+    badge: "bg-blue-600",
+    tint: "bg-blue-50",
+    hover: "hover:border-blue-500",
+    icon: "text-blue-700",
+  },
+  {
+    number: "04",
+    title: "SaaS & AI",
+    category: "Business",
+    filter: "SaaS & AI",
+    badge: "bg-indigo-600",
+    tint: "bg-indigo-50",
+    hover: "hover:border-indigo-500",
+    icon: "text-indigo-700",
+  },
 ];
 
 const filters = ["All Tools", "Tax & Offers", "Driving", "Marketplaces", "SaaS & AI"] as const;
+
+const toolMeta: Record<string, { tag: string; icon: ComponentType<{ className?: string }> }> = {
+  "freelance-self-employment-tax": { tag: "US 2026 Tax", icon: Receipt },
+  "1099-vs-w2": { tag: "Offer compare", icon: Scale },
+  "s-corp-salary-savings": { tag: "US 2026 Tax", icon: Building2 },
+  "freelance-hourly-rate": { tag: "Rate setting", icon: Clock3 },
+  "rideshare-doordash-net-pay": { tag: "Gig driving", icon: Car },
+  "doordash-driver-net": { tag: "Delivery", icon: Bike },
+  "etsy-seller-profit": { tag: "E-Commerce", icon: ShoppingBag },
+  "etsy-digital-product-fees": { tag: "E-Commerce", icon: Download },
+  "app-store-net-revenue": { tag: "App Store", icon: Smartphone },
+  "stripe-vs-paypal-fees": { tag: "Payments", icon: CreditCard },
+  "saas-churn-mrr": { tag: "SaaS", icon: TrendingUp },
+  "airbnb-roi": { tag: "Short-term rental", icon: House },
+  "openai-vs-claude-api-cost": { tag: "AI / Dev", icon: Cpu },
+};
+
+const scenarios = [
+  {
+    title: "1099 vs W-2: $120k Offer",
+    persona: "A designer comparing a $90k W-2 salary with a $120k contract.",
+    href: "/calculators/1099-vs-w2?salary=90000&contract=120000&benefits=12000&expenses=6000",
+    accent: "border-t-emerald-500",
+  },
+  {
+    title: "Etsy Digital Download: $12 Sale",
+    persona: "A printable seller pricing one $12 download after Etsy fees.",
+    href: "/calculators/etsy-digital-product-fees?price=12&quantity=120",
+    accent: "border-t-blue-500",
+  },
+  {
+    title: "OpenAI vs Claude: 5M Tokens",
+    persona: "A developer sending 5 million tokens through two model APIs.",
+    href: "/calculators/openai-vs-claude-api-cost?requests=1000&input=4000&output=1000",
+    accent: "border-t-indigo-500",
+  },
+  {
+    title: "S-Corp Savings: $140k Profit",
+    persona: "A sole owner testing a $70k salary against $140k of profit.",
+    href: "/calculators/s-corp-salary-savings?profit=140000&salary=70000",
+    accent: "border-t-amber-500",
+  },
+];
 
 export function HomeExperience() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All Tools");
@@ -31,24 +134,25 @@ export function HomeExperience() {
     [revenue],
   );
   const takeHome = Math.max(0, revenue - preview.totalTax);
-
   const visible = index.filter((group) => filter === "All Tools" || group.filter === filter);
+  const allLabel = `All ${calculators.length} Tools`;
 
   return (
     <div>
-      <section className="ledger-hero border-b border-stone-200">
+      <section className="fintech-hero text-stone-50">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)] lg:items-end lg:py-14">
           <div>
-            <p className="text-sm font-medium tracking-wide text-stone-600 uppercase">United States · tax year 2026</p>
-            <h1 className="mt-3 max-w-xl font-heading text-4xl leading-tight sm:text-5xl">
-              Precision money calculators for independent work.
+            <p className="text-sm font-medium tracking-wide text-emerald-200/80 uppercase">United States · tax year 2026</p>
+            <h1 className="mt-3 max-w-xl font-heading text-4xl leading-tight text-white sm:text-5xl">
+              Precision money calculators for <span className="text-emerald-300">independent work.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-lg leading-8 text-muted-foreground">
+            <p className="mt-4 max-w-xl text-lg leading-8 text-stone-200">
               Estimate take-home pay, driver net, marketplace fees, and SaaS math on the same page you enter the numbers.
             </p>
             <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Filter calculators">
               {filters.map((item) => {
                 const selected = filter === item;
+                const label = item === "All Tools" ? allLabel : item;
                 return (
                   <button
                     key={item}
@@ -56,25 +160,25 @@ export function HomeExperience() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setFilter(item)}
-                    className={`rounded-md border px-3 py-1.5 text-sm transition-transform active:scale-[0.98] ${
+                    className={`rounded-full border px-3 py-1.5 text-sm backdrop-blur-md transition-transform active:scale-[0.98] ${
                       selected
-                        ? "border-stone-900 bg-stone-900 text-white"
-                        : "border-stone-300 bg-white text-stone-700 hover:border-stone-900"
+                        ? "border-white/30 bg-white/15 text-white"
+                        : "border-white/15 bg-white/5 text-stone-200 hover:border-white/30 hover:bg-white/10"
                     }`}
                   >
-                    {item}
+                    {label}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <aside className="rounded-md border border-stone-300 bg-white p-5">
-            <p className="text-sm text-muted-foreground">Quick 2026 Take-Home Preview</p>
-            <p className="mt-1 text-sm text-muted-foreground">Single filer, QBI applied, no W-2 wages, no state tax.</p>
+          <aside className="rounded-xl border border-white/15 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-md">
+            <p className="text-sm text-emerald-100">Quick 2026 Take-Home Preview</p>
+            <p className="mt-1 text-sm text-stone-300">Single filer, QBI applied, no W-2 wages, no state tax.</p>
             <div className="mt-4 flex items-baseline justify-between gap-3">
-              <span className="text-sm text-muted-foreground">Annual revenue</span>
-              <span className="font-mono text-sm tabular-nums">{money(revenue)}</span>
+              <span className="text-sm text-stone-300">Annual revenue</span>
+              <span className="font-mono text-sm tabular-nums text-white">{money(revenue)}</span>
             </div>
             <input
               type="range"
@@ -84,29 +188,29 @@ export function HomeExperience() {
               value={revenue}
               onChange={(event) => setRevenue(Number(event.target.value))}
               aria-label="Annual revenue"
-              className="mt-2 h-11 w-full accent-stone-900"
+              className="fintech-slider mt-2 h-11 w-full"
             />
-            <div className="mt-2 flex justify-between font-mono text-[11px] tabular-nums text-stone-500">
+            <div className="mt-2 flex justify-between font-mono text-[11px] tabular-nums text-stone-400">
               <span>$40,000</span>
               <span>$250,000</span>
             </div>
-            <p className="mt-4 text-sm text-muted-foreground">Estimated take-home</p>
-            <p className="text-4xl font-semibold text-[#0F5132]">
+            <p className="mt-4 text-sm text-stone-300">Estimated take-home</p>
+            <p className="text-4xl font-semibold text-emerald-300">
               <AnimatedCurrency value={takeHome} />
             </p>
-            <div className="mt-4 grid gap-2 border-t border-stone-200 pt-3 text-sm">
+            <div className="mt-4 grid gap-2 border-t border-white/10 pt-3 text-sm">
               <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">Estimated 2026 tax</span>
-                <AnimatedCurrency value={preview.totalTax} digits={2} className="text-sm" />
+                <span className="text-stone-300">Estimated 2026 tax</span>
+                <AnimatedCurrency value={preview.totalTax} digits={2} className="text-sm text-white" />
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-muted-foreground">Self-employment tax</span>
-                <AnimatedCurrency value={preview.se.seTax + preview.se.additionalMedicare} digits={2} className="text-sm" />
+                <span className="text-stone-300">Self-employment tax</span>
+                <AnimatedCurrency value={preview.se.seTax + preview.se.additionalMedicare} digits={2} className="text-sm text-white" />
               </div>
             </div>
             <Link
-              href="/calculators/freelance-self-employment-tax"
-              className="mt-5 inline-flex min-h-10 items-center rounded-md border border-stone-900 bg-stone-900 px-3 text-sm font-medium text-white transition-transform active:scale-[0.98]"
+              href={`/calculators/freelance-self-employment-tax?profit=${revenue}`}
+              className="mt-5 inline-flex min-h-10 items-center rounded-md bg-emerald-400 px-3 text-sm font-medium text-stone-950 shadow-[0_0_24px_rgba(52,211,153,0.35)] transition-colors hover:bg-emerald-300 active:scale-[0.98]"
             >
               Open the full calculator
             </Link>
@@ -114,38 +218,64 @@ export function HomeExperience() {
         </div>
       </section>
 
-      <div id="calculators" className="mx-auto max-w-6xl px-4">
+      <section className="bg-[#FAF9F6]">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <h2 className="font-heading text-3xl">Popular 2026 Scenarios</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {scenarios.map((scenario) => (
+              <Link
+                key={scenario.title}
+                href={scenario.href}
+                className={`rounded-xl border border-stone-200 border-t-2 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${scenario.accent}`}
+              >
+                <span className="block font-heading text-xl leading-tight">{scenario.title}</span>
+                <span className="mt-2 block text-sm leading-6 text-muted-foreground">{scenario.persona}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div id="calculators" className="mx-auto max-w-6xl px-4 pb-4">
         {visible.map((group) => (
-          <section key={group.category} className="grid gap-6 border-t border-stone-200 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+          <section key={group.category} className="grid gap-6 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
             <h2 className="font-heading text-2xl leading-tight lg:sticky lg:top-6 lg:self-start">
-              <span className="font-mono text-sm tabular-nums text-stone-500">{group.number}</span>
-              {" / "}
-              {group.title}
+              <span className={`mb-3 inline-flex size-8 items-center justify-center rounded-md text-xs font-medium text-white ${group.badge}`}>
+                {group.number}
+              </span>
+              <span className="block">{group.title}</span>
             </h2>
-            <div>
+            <div className="grid gap-3">
               {calculators
                 .filter((item) => item.category === group.category)
-                .map((item) => (
-                  <Link
-                    key={item.slug}
-                    href={`/calculators/${item.slug}`}
-                    className="ledger-row group flex items-start justify-between gap-4 px-2 py-4"
-                  >
-                    <span>
-                      <span className="block font-heading text-2xl leading-tight">{item.title}</span>
-                      <span className="mt-2 inline-block rounded-md border border-stone-300 bg-[#f3f2ee] px-2 py-0.5 text-xs text-stone-700">
-                        {item.audience}
-                      </span>
-                      <span className="mt-2 block text-sm leading-6 text-muted-foreground">{item.description}</span>
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="ledger-arrow mt-1 shrink-0 text-lg text-stone-500"
+                .map((item) => {
+                  const meta = toolMeta[item.slug];
+                  const Icon = meta?.icon ?? Receipt;
+                  return (
+                    <Link
+                      key={item.slug}
+                      href={`/calculators/${item.slug}`}
+                      className={`tool-card group flex items-start gap-4 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${group.hover}`}
                     >
-                      ↗
-                    </span>
-                  </Link>
-                ))}
+                      <span className={`mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-md ${group.tint}`}>
+                        <Icon className={`size-5 ${group.icon}`} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-heading text-2xl leading-tight">{item.title}</span>
+                        <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs ${group.tint} ${group.icon}`}>
+                          {meta?.tag ?? item.audience}
+                        </span>
+                        <span className="mt-2 block text-sm leading-6 text-muted-foreground">{item.description}</span>
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="tool-arrow mt-1 shrink-0 text-lg text-stone-500"
+                      >
+                        ↗
+                      </span>
+                    </Link>
+                  );
+                })}
             </div>
           </section>
         ))}

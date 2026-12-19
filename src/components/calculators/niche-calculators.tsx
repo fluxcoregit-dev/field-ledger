@@ -6,6 +6,7 @@ import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { doordashNet, etsyDigitalProfit, TOKEN_MODELS, tokenCost } from "@/lib/calculators/niche";
 import { money, moneyExact, pct } from "@/lib/format";
+import { cleanQueryAmount, useQueryPrefill } from "@/lib/query-prefill";
 import type { FilingStatus } from "@/lib/tax-2026";
 
 const statuses = [
@@ -27,6 +28,15 @@ export function TokenCalculator() {
   const [inputTokens, setInputTokens] = useState("1500");
   const [outputTokens, setOutputTokens] = useState("400");
   const [cached, setCached] = useState("0");
+
+  useQueryPrefill((params) => {
+    const nextRequests = cleanQueryAmount(params.get("requests"));
+    const nextInput = cleanQueryAmount(params.get("input"));
+    const nextOutput = cleanQueryAmount(params.get("output"));
+    if (nextRequests) setRequests(nextRequests);
+    if (nextInput) setInputTokens(nextInput);
+    if (nextOutput) setOutputTokens(nextOutput);
+  });
 
   const leftCost = useMemo(
     () => tokenCost({ modelId: left, requests: parseAmount(requests), inputTokens: parseAmount(inputTokens), outputTokens: parseAmount(outputTokens), cachedShare: parseAmount(cached) / 100 }),
@@ -81,6 +91,14 @@ export function EtsyDigitalCalculator() {
   const [hosting, setHosting] = useState("0.15");
   const [ads, setAds] = useState("0");
   const [listing, setListing] = useState("yes");
+
+  useQueryPrefill((params) => {
+    const nextPrice = cleanQueryAmount(params.get("price"));
+    const nextQuantity = cleanQueryAmount(params.get("quantity"));
+    if (nextPrice) setPrice(nextPrice);
+    if (nextQuantity) setQuantity(nextQuantity);
+  });
+
   const result = useMemo(
     () =>
       etsyDigitalProfit({

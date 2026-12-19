@@ -99,10 +99,25 @@
   box-shadow: none;
 }
 
-.ledger-hero {
-  background-color: #faf9f6;
-  background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
-  background-size: 20px 20px;
+.fintech-hero {
+  background-color: #0b281e;
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.22), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: auto, 28px 28px, 28px 28px;
+}
+
+.fintech-slider {
+  accent-color: #34d399;
+}
+
+.tool-card:hover .tool-arrow {
+  transform: translate(0.125rem, -0.125rem);
+}
+
+.tool-arrow {
+  transition: transform 200ms ease;
 }
 
 .ledger-row {

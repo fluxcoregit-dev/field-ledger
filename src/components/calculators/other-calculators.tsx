@@ -7,6 +7,7 @@ import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "@/lib/calculators/compare";
 import { calculateEtsy } from "@/lib/calculators/etsy";
 import { money, moneyExact, num, pct, wholeDollars } from "@/lib/format";
+import { cleanQueryAmount, useQueryPrefill } from "@/lib/query-prefill";
 import type { FilingStatus } from "@/lib/tax-2026";
 
 const statuses = [
@@ -23,6 +24,18 @@ export function OfferCalculator() {
   const [contract, setContract] = useState("120000");
   const [expenses, setExpenses] = useState("6000");
   const [stateRate, setStateRate] = useState("5");
+
+  useQueryPrefill((params) => {
+    const nextSalary = cleanQueryAmount(params.get("salary"));
+    const nextContract = cleanQueryAmount(params.get("contract"));
+    const nextBenefits = cleanQueryAmount(params.get("benefits"));
+    const nextExpenses = cleanQueryAmount(params.get("expenses"));
+    if (nextSalary) setSalary(nextSalary);
+    if (nextContract) setContract(nextContract);
+    if (nextBenefits) setBenefits(nextBenefits);
+    if (nextExpenses) setExpenses(nextExpenses);
+  });
+
   const salaryAmount = wholeDollars(parseAmount(salary));
   const benefitsAmount = wholeDollars(parseAmount(benefits));
   const contractAmount = wholeDollars(parseAmount(contract));
@@ -231,6 +244,14 @@ export function ScorpCalculator() {
   const [profit, setProfit] = useState("140000");
   const [salary, setSalary] = useState("70000");
   const [cost, setCost] = useState("2500");
+
+  useQueryPrefill((params) => {
+    const nextProfit = cleanQueryAmount(params.get("profit"));
+    const nextSalary = cleanQueryAmount(params.get("salary"));
+    if (nextProfit) setProfit(nextProfit);
+    if (nextSalary) setSalary(nextSalary);
+  });
+
   const result = useMemo(
     () =>
       sCorpSavings({

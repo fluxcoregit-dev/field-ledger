@@ -5,6 +5,7 @@ import { BreakdownBar, NumberField, ResultRow, SelectField, parseAmount } from "
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { moneyExact, pct } from "@/lib/format";
+import { cleanQueryAmount, useQueryPrefill } from "@/lib/query-prefill";
 import { estimateFederalTax, type FilingStatus } from "@/lib/tax-2026";
 
 const statuses = [
@@ -23,6 +24,11 @@ export function TaxCalculator() {
   const [paid, setPaid] = useState("0");
   const [stateRate, setStateRate] = useState("0");
   const [qbi, setQbi] = useState("yes");
+
+  useQueryPrefill((params) => {
+    const next = cleanQueryAmount(params.get("profit"));
+    if (next) setProfit(next);
+  });
 
   const result = useMemo(
     () =>
