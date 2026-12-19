@@ -65,22 +65,26 @@ export function FieldLedgerLogo({
   variant?: MarkVariant;
   showAxiom?: boolean;
 }) {
-  const wordmark = variant === "light" ? "text-white" : "text-stone-900";
+  const field = variant === "light" ? "text-white" : "text-stone-950";
+  const ledger = variant === "light" ? "text-emerald-300" : "text-[#0B281E]";
+  const rule = variant === "light" ? "bg-white/25" : "bg-stone-300";
   const tag = variant === "light" ? "text-stone-400" : "text-stone-500";
 
   return (
     <span className={`brand-lockup group inline-flex items-center gap-2.5 ${className ?? ""}`}>
-      <FieldLedgerMark variant={variant} className="size-8 shrink-0" />
-      <span className="flex min-w-0 flex-col">
-        <span className={`font-serif text-xl font-medium leading-none tracking-tight ${wordmark}`}>
-          FieldLedger
-        </span>
-        {showAxiom ? (
-          <span className={`mt-1 hidden font-sans text-[11px] font-medium leading-none sm:block ${tag}`}>
-            by Axiom Group
-          </span>
-        ) : null}
+      <FieldLedgerMark variant={variant} className="h-7 w-7 shrink-0" />
+      <span className="font-serif text-[21px] font-semibold leading-none tracking-[-0.03em]">
+        <span className={field}>Field</span>
+        <span className={ledger}>Ledger</span>
       </span>
+      {showAxiom ? (
+        <>
+          <span className={`mx-1 hidden h-4 w-px sm:inline-block ${rule}`} />
+          <span className={`hidden font-mono text-[10px] font-semibold uppercase tracking-[0.12em] sm:inline ${tag}`}>
+            Axiom Group
+          </span>
+        </>
+      ) : null}
     </span>
   );
 }
