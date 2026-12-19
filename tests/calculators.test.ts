@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { calculateAirbnb } from "../lib/calculators/airbnb";
-import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "../lib/calculators/compare";
-import { calculateEtsy } from "../lib/calculators/etsy";
-import { doordashNet, etsyDigitalProfit, tokenCost } from "../lib/calculators/niche";
-import { mileageDeduction } from "../lib/calculators/mileage";
-import { calculateSaas } from "../lib/calculators/saas";
-import { estimateFederalTax, incomeTax, selfEmploymentTax } from "../lib/tax-2026";
+import { calculateAirbnb } from "../src/lib/calculators/airbnb";
+import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "../src/lib/calculators/compare";
+import { calculateEtsy } from "../src/lib/calculators/etsy";
+import { appStoreNet, compareProcessors } from "../src/lib/calculators/fees";
+import { doordashNet, etsyDigitalProfit, tokenCost } from "../src/lib/calculators/niche";
+import { mileageDeduction } from "../src/lib/calculators/mileage";
+import { calculateSaas } from "../src/lib/calculators/saas";
+import { estimateFederalTax, incomeTax, selfEmploymentTax } from "../src/lib/tax-2026";
 
 describe("2026 self-employment tax", () => {
   it("matches the Schedule SE example for $80,000 of profit", () => {
@@ -223,5 +224,20 @@ describe("other niche calculators", () => {
       complianceCost: 2_500,
     });
     assert.ok(result.solePropSeTax > result.payrollTax);
+  });
+
+  it("prices App Store proceeds at the 15% rate", () => {
+    const result = appStoreNet({ price: 4.99, commissionRate: 0.15, units: 500 });
+    assert.equal(result.gross, 2495);
+    assert.equal(result.commission, 375);
+    assert.equal(result.net, 2120);
+    assert.equal(result.netPerSale, 4.24);
+  });
+
+  it("compares Stripe and PayPal Checkout on 200 orders of $50", () => {
+    const result = compareProcessors(50, 200, false);
+    const checkout = result.paypal.find((item) => item.rate.id === "paypal-checkout");
+    assert.equal(result.stripe.fees, 350);
+    assert.equal(checkout?.fees, 448);
   });
 });

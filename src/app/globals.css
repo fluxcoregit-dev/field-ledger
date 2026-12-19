@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  --background: #f3f0e8;
+  --foreground: #1b2421;
+  --card: #fffdf8;
+  --card-foreground: #1b2421;
+  --primary: #1c4b45;
+  --primary-foreground: #f7f3ea;
+  --secondary: #e7efe9;
+  --secondary-foreground: #1b2421;
+  --muted: #ebe6db;
+  --muted-foreground: #5c675f;
+  --accent: #e7efe9;
+  --accent-foreground: #1b2421;
+  --destructive: #9b2c2c;
+  --border: #ddd4c4;
+  --input: #ddd4c4;
+  --ring: #1c4b45;
+  --radius: 0.7rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+.article p {
+  margin-top: 0.9rem;
+  line-height: 1.75;
+}
+
+.article h2 {
+  margin-top: 2rem;
+  font-family: var(--font-display), serif;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+
+.article ol,
+.article ul {
+  margin-top: 0.8rem;
+  padding-left: 1.2rem;
+}
+
+.article li {
+  margin-top: 0.45rem;
+  line-height: 1.7;
+}
+
+.article ol {
+  list-style: decimal;
+}
+
+.article ul {
+  list-style: disc;
+}
+
+.calculator-shell aside {
+  align-self: start;
+}
+
+@media (min-width: 1024px) {
+  .calculator-shell aside {
+    position: sticky;
+    top: 1rem;
+  }
+}

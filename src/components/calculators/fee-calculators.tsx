@@ -1,0 +1,94 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { appStoreNet, compareProcessors } from "@/lib/calculators/fees";
+import { moneyExact, pct } from "@/lib/format";
+
+export function AppStoreCalculator() {
+  const [price, setPrice] = useState("4.99");
+  const [units, setUnits] = useState("500");
+  const [program, setProgram] = useState("small");
+
+  const rate = program === "standard" ? 0.3 : 0.15;
+  const result = useMemo(
+    () => appStoreNet({ price: parseAmount(price), commissionRate: rate, units: parseAmount(units) }),
+    [price, rate, units],
+  );
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
+        <NumberField id="app-price" label="Price Apple uses for commission" prefix="$" value={price} onChange={setPrice} slider={{ min: 0.99, max: 99.99, step: 1 }} hint="Enter the price net of tax Apple collects and remits." />
+        <NumberField id="app-units" label="Paid units" value={units} onChange={setUnits} slider={{ min: 1, max: 5000, step: 1 }} />
+        <SelectField
+          id="app-program"
+          label="Commission"
+          value={program}
+          onChange={setProgram}
+          options={[
+            { value: "small", label: "15% — Small Business Program or subscription after year one" },
+            { value: "standard", label: "30% — standard US App Store commission" },
+          ]}
+        />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Net proceeds</p>
+        <p className="font-heading text-4xl text-primary">{moneyExact(result.net)}</p>
+        <div className="mt-4">
+          <ResultRow label="Gross customer price" value={moneyExact(result.gross)} />
+          <ResultRow label="Apple commission" value={moneyExact(result.commission)} />
+          <ResultRow label="Net per sale" value={moneyExact(result.netPerSale)} />
+          <ResultRow label="Share you keep" value={pct(result.keepRate)} emphasize />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+export function ProcessorCalculator() {
+  const [amount, setAmount] = useState("50");
+  const [transactions, setTransactions] = useState("200");
+  const [region, setRegion] = useState("domestic");
+
+  const result = useMemo(
+    () => compareProcessors(parseAmount(amount), parseAmount(transactions), region === "international"),
+    [amount, transactions, region],
+  );
+  const checkout = result.paypal.find((item) => item.rate.id === "paypal-checkout");
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+      <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
+        <NumberField id="order-amount" label="Order amount" prefix="$" value={amount} onChange={setAmount} slider={{ min: 5, max: 500, step: 5 }} />
+        <NumberField id="order-count" label="Transactions" value={transactions} onChange={setTransactions} slider={{ min: 1, max: 2000, step: 1 }} />
+        <SelectField
+          id="order-region"
+          label="Card or buyer location"
+          value={region}
+          onChange={setRegion}
+          options={[
+            { value: "domestic", label: "US domestic" },
+            { value: "international", label: "International — add 1.5%" },
+          ]}
+        />
+      </form>
+      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <p className="text-sm text-muted-foreground">Stripe fees</p>
+        <p className="font-heading text-4xl text-primary">{moneyExact(result.stripe.fees)}</p>
+        <div className="mt-4">
+          <ResultRow label="Gross sales" value={moneyExact(result.stripe.gross)} />
+          <ResultRow label="Stripe net" value={moneyExact(result.stripe.net)} />
+          {result.paypal.map((item) => (
+            <ResultRow key={item.rate.id} label={`${item.rate.name} fees`} value={moneyExact(item.fees)} />
+          ))}
+          <ResultRow
+            label="PayPal Checkout minus Stripe"
+            value={checkout ? moneyExact(checkout.fees - result.stripe.fees) : "—"}
+            emphasize
+          />
+        </div>
+      </aside>
+    </div>
+  );
+}
