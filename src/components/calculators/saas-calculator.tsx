@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { BreakdownBar, NumberField, ResultRow, parseAmount } from "@/components/fields";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
+import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { calculateSaas } from "@/lib/calculators/saas";
 import { money, pct } from "@/lib/format";
 
@@ -31,7 +33,7 @@ export function SaasCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="start-mrr" label="Starting MRR" prefix="$" value={startingMrr} onChange={setStartingMrr} presets={[{ value: "5000", label: "$5k" }, { value: "10000", label: "$10k" }, { value: "25000", label: "$25k" }]} />
         <NumberField id="new-mrr" label="New MRR" prefix="$" value={newMrr} onChange={setNewMrr} />
@@ -42,9 +44,11 @@ export function SaasCalculator() {
         <NumberField id="lost-cust" label="Customers lost" value={lostCustomers} onChange={setLostCustomers} />
         <NumberField id="new-cust" label="New customers" value={newCustomers} onChange={setNewCustomers} />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Ending MRR</p>
-        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{money(result.endingMrr)}</p>
+      <ResultPanel positive={result.netNewMrr > 0} badge="Net Advantage">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Ending MRR</p>
+        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+          <AnimatedCurrency value={result.endingMrr} />
+        </p>
         <BreakdownBar net={result.endingMrr} taxes={parseAmount(churnedMrr) + parseAmount(contractionMrr)} fees={0} netLabel="Ending MRR" taxLabel="Churn and contraction" feeLabel="Platform/SE fees" />
         <div className="mt-4">
           <ResultRow label="ARR run rate" value={money(result.arr)} />
@@ -58,7 +62,7 @@ export function SaasCalculator() {
           <ResultRow label="Average revenue per account" value={money(result.arpa ?? 0)} />
           <ResultRow label="Simple lifetime value" value={money(result.simpleLtv ?? 0)} />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }

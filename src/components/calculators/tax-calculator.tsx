@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { BreakdownBar, NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
+import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { moneyExact, pct } from "@/lib/format";
 import { estimateFederalTax, type FilingStatus } from "@/lib/tax-2026";
 
@@ -39,7 +41,7 @@ export function TaxCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="profit" label="Schedule C net profit" prefix="$" value={profit} onChange={setProfit} hint="Income minus business expenses, not gross 1099 totals." slider={{ min: 0, max: 250000, step: 1000 }} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
@@ -59,9 +61,11 @@ export function TaxCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Estimated 2026 tax still to pay</p>
-        <p className="mt-1 font-mono text-4xl font-semibold tabular-nums text-[#141413]">{moneyExact(result.remaining)}</p>
+      <ResultPanel positive={Math.max(0, parseAmount(profit) + parseAmount(w2) + parseAmount(other) - result.totalTax) > 0} badge="Profitable">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Estimated 2026 tax still to pay</p>
+        <p data-result-hero="" className="mt-1 text-4xl font-semibold text-[#141413]">
+          <AnimatedCurrency value={result.remaining} digits={2} />
+        </p>
         <BreakdownBar
           net={Math.max(0, parseAmount(profit) + parseAmount(w2) + parseAmount(other) - result.totalTax)}
           taxes={result.incomeTax + result.stateTax}
@@ -83,7 +87,7 @@ export function TaxCalculator() {
           <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} emphasize />
           <ResultRow label="Effective rate on income entered" value={pct(result.effectiveRateOnProfit)} />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }

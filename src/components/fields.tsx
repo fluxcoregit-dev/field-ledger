@@ -45,7 +45,7 @@ export function NumberField({
                 key={preset.value}
                 type="button"
                 onClick={() => onChange(preset.value)}
-                className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-transform active:scale-[0.98] ${
                   value === preset.value
                     ? "border-stone-900 bg-stone-900 text-white"
                     : "border-stone-300 bg-white text-stone-700 hover:border-stone-900"
@@ -147,7 +147,7 @@ export function PresetButtons({
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`min-h-9 rounded-md border px-2.5 font-mono text-xs tabular-nums ${
+            className={`min-h-9 rounded-md border px-2.5 font-mono text-xs tabular-nums transition-transform active:scale-[0.98] ${
               value === option.value ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"
             }`}
           >
@@ -162,12 +162,13 @@ export function PresetButtons({
 export function ResultRow({ label, value, emphasize = false }: { label: string; value: string; emphasize?: boolean }) {
   return (
     <div
+      data-result-row=""
       className={`flex items-baseline justify-between gap-4 py-2 ${
         emphasize ? "mt-1 border-t-[3px] border-double border-stone-300 pt-3 font-semibold" : "border-b border-stone-200"
       }`}
     >
-      <span className={`text-sm ${emphasize ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
-      <span className={`text-right font-mono tabular-nums ${emphasize ? "text-base" : "text-sm font-medium"}`}>{value}</span>
+      <span data-result-label="" className={`text-sm ${emphasize ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
+      <span data-result-value="" className={`text-right font-mono tabular-nums ${emphasize ? "text-base" : "text-sm font-medium"}`}>{value}</span>
     </div>
   );
 }
@@ -207,9 +208,9 @@ export function BreakdownBar({
   return (
     <div className="mt-4">
       <div className="flex h-[10px] overflow-hidden rounded-sm bg-[#f3f2ee]" role="img" aria-label="Split of net take-home, taxes and deductions, and fees">
-        <span className="h-full bg-[#0F5132]" style={{ width: `${netPct}%` }} />
-        <span className="h-full bg-amber-600" style={{ width: `${taxPct}%` }} />
-        <span className="h-full bg-stone-400" style={{ width: `${feePct}%` }} />
+        <span className="h-full bg-[#0F5132] transition-all duration-300 ease-out" style={{ width: `${netPct}%` }} />
+        <span className="h-full bg-amber-600 transition-all duration-300 ease-out" style={{ width: `${taxPct}%` }} />
+        <span className="h-full bg-stone-400 transition-all duration-300 ease-out" style={{ width: `${feePct}%` }} />
       </div>
       <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-muted-foreground">
         <span>

@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { BreakdownBar, NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
+import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { doordashNet, etsyDigitalProfit, TOKEN_MODELS, tokenCost } from "@/lib/calculators/niche";
 import { money, moneyExact, pct } from "@/lib/format";
 import type { FilingStatus } from "@/lib/tax-2026";
@@ -37,7 +39,7 @@ export function TokenCalculator() {
   const cheaper = leftCost.monthly <= rightCost.monthly ? leftCost.model.name : rightCost.model.name;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="left-model" label="First model" value={left} onChange={setLeft} options={modelOptions} />
         <SelectField id="right-model" label="Second model" value={right} onChange={setRight} options={modelOptions} />
@@ -46,9 +48,9 @@ export function TokenCalculator() {
         <NumberField id="out-tokens" label="Output tokens per request" value={outputTokens} onChange={setOutputTokens} slider={{ min: 50, max: 4000, step: 50 }} />
         <NumberField id="cached" label="Share of input tokens that are cached" suffix="%" value={cached} onChange={setCached} slider={{ min: 0, max: 90, step: 5 }} hint="Cached input is billed at the cache-read rate. Leave 0 if you do not use prompt caching." />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Lower monthly token cost</p>
-        <p className="font-heading text-4xl text-[#141413]">{cheaper}</p>
+      <ResultPanel>
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Lower monthly token cost</p>
+        <p data-result-hero="" className="font-heading text-4xl text-[#141413]">{cheaper}</p>
         <BreakdownBar
           net={Math.min(leftCost.monthly, rightCost.monthly)}
           taxes={0}
@@ -67,7 +69,7 @@ export function TokenCalculator() {
           <ResultRow label={`${rightCost.model.name} rates used`} value={`$${rightCost.inputRate} in / $${rightCost.outputRate} out`} />
         </div>
         <p className="mt-3 text-xs leading-5 text-muted-foreground">Standard list prices per 1 million tokens, checked 19 December 2026. Long-context rates apply when a request passes the model’s published threshold.</p>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }
@@ -93,7 +95,7 @@ export function EtsyDigitalCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="digital-price" label="Download price" prefix="$" value={price} onChange={setPrice} slider={{ min: 1, max: 40, step: 0.5 }} />
         <NumberField id="digital-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="Processing includes sales tax. The 6.5% transaction fee does not, for a US seller." />
@@ -111,9 +113,11 @@ export function EtsyDigitalCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Monthly passive net profit</p>
-        <p className={`font-mono text-4xl font-semibold tabular-nums ${result.monthlyProfit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>{money(result.monthlyProfit)}</p>
+      <ResultPanel positive={result.monthlyProfit > 0} badge="Profitable">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Monthly passive net profit</p>
+        <p data-result-hero="" className={`text-4xl font-semibold ${result.monthlyProfit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
+          <AnimatedCurrency value={result.monthlyProfit} />
+        </p>
         <BreakdownBar net={result.monthlyProfit} taxes={result.hostingCost * parseAmount(quantity)} fees={result.fees * parseAmount(quantity)} taxLabel="Hosting" feeLabel="Etsy fees" />
         <div className="mt-4">
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
@@ -124,7 +128,7 @@ export function EtsyDigitalCalculator() {
           <ResultRow label="Net profit on one download" value={moneyExact(result.profit)} />
           <ResultRow label="Fees as a share of price" value={pct(result.feeShare ?? 0)} emphasize />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }
@@ -163,7 +167,7 @@ export function DoorDashCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="dash-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="base" label="Base pay" prefix="$" value={base} onChange={setBase} presets={[{ value: "12000", label: "$12k" }, { value: "18000", label: "$18k" }, { value: "30000", label: "$30k" }]} />
@@ -198,9 +202,11 @@ export function DoorDashCalculator() {
         <NumberField id="dash-other" label="Other cash costs" prefix="$" value={other} onChange={setOther} hint="Hot bags, phone share, parking, and tolls." />
         <NumberField id="dash-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} slider={{ min: 0, max: 13, step: 0.5 }} />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Effective hourly wage after fuel and self-employment tax</p>
-        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{moneyExact(result.hourlyAfterTax ?? 0)}</p>
+      <ResultPanel positive={(result.hourlyAfterTax ?? 0) > 0} badge="Profitable">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Effective hourly wage after fuel and self-employment tax</p>
+        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+          <AnimatedCurrency value={result.hourlyAfterTax ?? 0} digits={2} />
+        </p>
         <BreakdownBar net={result.afterTax} taxes={result.totalTax} fees={result.gasCost + parseAmount(other)} feeLabel="Fuel and costs" />
         <div className="mt-4">
           <ResultRow label="Total DoorDash pay" value={money(result.payouts)} />
@@ -213,7 +219,7 @@ export function DoorDashCalculator() {
           <ResultRow label="Hourly cash after fuel" value={moneyExact(result.hourlyAfterFuel ?? 0)} />
           <ResultRow label="Hourly wage after fuel and tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }

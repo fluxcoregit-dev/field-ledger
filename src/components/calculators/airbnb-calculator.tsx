@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { BreakdownBar, NumberField, ResultRow, parseAmount } from "@/components/fields";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
+import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { calculateAirbnb } from "@/lib/calculators/airbnb";
 import { money, moneyExact, pct } from "@/lib/format";
 
@@ -55,7 +57,7 @@ export function AirbnbCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="price" label="Purchase price" prefix="$" value={price} onChange={setPrice} />
         <NumberField id="down" label="Down payment" suffix="%" value={down} onChange={setDown} />
@@ -78,9 +80,11 @@ export function AirbnbCalculator() {
         <NumberField id="hoa" label="HOA per month" prefix="$" value={hoa} onChange={setHoa} />
         <NumberField id="other" label="Other annual costs" prefix="$" value={other} onChange={setOther} />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Annual cash flow after debt</p>
-        <p className={`font-mono text-4xl font-semibold tabular-nums ${result.cashFlow < 0 ? "text-destructive" : "text-[#0F5132]"}`}>{money(result.cashFlow)}</p>
+      <ResultPanel positive={result.cashFlow > 0} badge="Profitable">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Annual cash flow after debt</p>
+        <p data-result-hero="" className={`text-4xl font-semibold ${result.cashFlow < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
+          <AnimatedCurrency value={result.cashFlow} />
+        </p>
         <BreakdownBar net={result.cashFlow} taxes={result.operatingCosts} fees={result.monthlyMortgage * 12} taxLabel="Operating costs" feeLabel="Debt service" />
         <div className="mt-4">
           <ResultRow label="Gross booking revenue" value={money(result.grossRevenue)} />
@@ -92,7 +96,7 @@ export function AirbnbCalculator() {
           <ResultRow label="Cash-on-cash return" value={pct(result.cashOnCash ?? 0)} emphasize />
           <ResultRow label="Break-even occupancy" value={pct(result.breakEvenOccupancy ?? 0)} />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }

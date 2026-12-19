@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { BreakdownBar, NumberField, PresetButtons, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
+import { AnimatedCurrency } from "@/components/AnimatedCurrency";
+import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "@/lib/calculators/compare";
 import { calculateEtsy } from "@/lib/calculators/etsy";
 import { money, moneyExact, num, pct, wholeDollars } from "@/lib/format";
@@ -51,7 +53,7 @@ export function OfferCalculator() {
   const w2Ahead = gap < 0;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start items-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="offer-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
@@ -60,16 +62,16 @@ export function OfferCalculator() {
         <NumberField id="expenses" label="Contractor business expenses" prefix="$" value={expenses} onChange={setExpenses} />
         <NumberField id="offer-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className={`text-sm ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
+      <ResultPanel positive={contractorAhead} badge="Net Advantage">
+        <p data-result-kicker="" className={`text-sm ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
           {contractorAhead
             ? `1099 take-home minus W-2 package: +${money(gap)}`
             : w2Ahead
               ? `W-2 package beats 1099 by ${money(-gap)}`
               : "1099 take-home and W-2 package match"}
         </p>
-        <p className={`font-mono text-4xl font-semibold tabular-nums ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-foreground"}`}>
-          {contractorAhead ? `+${money(gap)}` : w2Ahead ? money(-gap) : money(0)}
+        <p data-result-hero="" className={`text-4xl font-semibold ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-foreground"}`}>
+          <AnimatedCurrency value={contractorAhead ? gap : w2Ahead ? -gap : 0} prefix={contractorAhead ? "+" : ""} />
         </p>
         <BreakdownBar net={contractorTakeHome} taxes={contractorIncomeTax} fees={contractorSeTax + expensesAmount} />
         <div className="mt-4">
@@ -92,7 +94,7 @@ export function OfferCalculator() {
           </p>
           <ResultRow label="1099 take-home after estimated tax" value={money(contractorTakeHome)} emphasize />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }
@@ -126,7 +128,7 @@ export function RideshareCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <div className="sm:col-span-2">
           <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
@@ -141,9 +143,11 @@ export function RideshareCalculator() {
         <NumberField id="hours" label="Hours worked" value={hours} onChange={setHours} />
         <NumberField id="ride-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Net after platform fees, mileage, and estimated tax</p>
-        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{money(result.afterTax)}</p>
+      <ResultPanel positive={result.afterTax > 0} badge="Profitable">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Net after platform fees, mileage, and estimated tax</p>
+        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+          <AnimatedCurrency value={result.afterTax} />
+        </p>
         <BreakdownBar net={result.afterTax} taxes={result.totalTax + parseAmount(other)} fees={result.platformFees} />
         <div className="mt-4">
           <ResultRow label="Gross fares, both apps" value={money(result.gross)} />
@@ -159,7 +163,7 @@ export function RideshareCalculator() {
           <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} />
           <ResultRow label="Net per hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }
@@ -185,7 +189,7 @@ export function RateCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
@@ -205,9 +209,11 @@ export function RateCalculator() {
         <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} presets={[{ value: "20", label: "20 hrs" }, { value: "40", label: "40 hrs" }]} />
         <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} slider={{ min: 20, max: 90, step: 1 }} />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Hourly rate to charge</p>
-        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{moneyExact(result.hourly ?? 0)}</p>
+      <ResultPanel>
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Hourly rate to charge</p>
+        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+          <AnimatedCurrency value={result.hourly ?? 0} digits={2} />
+        </p>
         <BreakdownBar net={parseAmount(goal)} taxes={Math.max(0, result.grossNeeded - parseAmount(goal) - parseAmount(expenses))} fees={parseAmount(expenses)} />
         <div className="mt-4">
           <ResultRow label="Gross revenue needed" value={money(result.grossNeeded)} />
@@ -215,7 +221,7 @@ export function RateCalculator() {
           <ResultRow label="Day rate, 8 billable hours" value={money(result.dayRate ?? 0)} />
           <ResultRow label="Target weekly billings" value={money(result.weekly ?? 0)} emphasize />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }
@@ -237,16 +243,18 @@ export function ScorpCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="scorp-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="scorp-salary" label="Reasonable W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "60000", label: "$60k" }, { value: "70000", label: "$70k" }, { value: "90000", label: "$90k" }]} />
         <NumberField id="scorp-cost" label="Extra payroll and filing cost" prefix="$" value={cost} onChange={setCost} />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Estimated payroll-tax difference</p>
-        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{money(result.estimatedSavings)}</p>
+      <ResultPanel positive={result.estimatedSavings > 0} badge="Net Advantage">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Estimated payroll-tax difference</p>
+        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+          <AnimatedCurrency value={result.estimatedSavings} />
+        </p>
         <BreakdownBar net={result.distribution} taxes={result.payrollTax} fees={parseAmount(cost)} netLabel="Profit left" taxLabel="Payroll tax" feeLabel="Filing cost" />
         <div className="mt-4">
           <ResultRow label="Sole proprietor SE tax" value={moneyExact(result.solePropSeTax)} />
@@ -255,7 +263,7 @@ export function ScorpCalculator() {
           <ResultRow label="Total payroll tax on salary" value={moneyExact(result.payrollTax)} />
           <ResultRow label="Profit left after salary, employer tax, and costs" value={money(result.distribution)} emphasize />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }
@@ -283,7 +291,7 @@ export function EtsyCalculator() {
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+    <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="item" label="Item price" prefix="$" value={price} onChange={setPrice} presets={[{ value: "20", label: "$20" }, { value: "40", label: "$40" }, { value: "80", label: "$80" }]} />
         <NumberField id="ship" label="Shipping charged to buyer" prefix="$" value={ship} onChange={setShip} />
@@ -302,9 +310,11 @@ export function EtsyCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Profit on this order</p>
-        <p className={`font-mono text-4xl font-semibold tabular-nums ${result.profit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>{moneyExact(result.profit)}</p>
+      <ResultPanel positive={result.profit > 0} badge="Profitable">
+        <p data-result-kicker="" className="text-sm text-muted-foreground">Profit on this order</p>
+        <p data-result-hero="" className={`text-4xl font-semibold ${result.profit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
+          <AnimatedCurrency value={result.profit} digits={2} />
+        </p>
         <BreakdownBar net={result.profit} taxes={parseAmount(cogs) + parseAmount(shipCost)} fees={result.totalFees} taxLabel="Goods and shipping" feeLabel="Etsy fees" />
         <div className="mt-4">
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
@@ -314,7 +324,7 @@ export function EtsyCalculator() {
           <ResultRow label="Total Etsy fees" value={moneyExact(result.totalFees)} />
           <ResultRow label="Margin on item plus shipping charged" value={pct(result.margin ?? 0)} emphasize />
         </div>
-      </aside>
+      </ResultPanel>
     </div>
   );
 }

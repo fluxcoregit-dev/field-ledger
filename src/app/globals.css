@@ -99,6 +99,31 @@
   box-shadow: none;
 }
 
+.ledger-hero {
+  background-color: #faf9f6;
+  background-image: radial-gradient(#d6d3d1 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.ledger-win-pulse {
+  animation: ledger-win-pulse 700ms ease-out;
+}
+
+@keyframes ledger-win-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(15 81 50 / 0.28);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(15 81 50 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledger-win-pulse {
+    animation: none;
+  }
+}
+
 .calculator-shell aside {
   align-self: start;
 }
