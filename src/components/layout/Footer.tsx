@@ -59,6 +59,19 @@ export function Footer() {
         <FooterColumn title="Business & Fees" links={businessAndFees} />
         <FooterColumn title="Company & Legal" links={companyAndLegal} />
       </div>
+      <div className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm">
+          <p className="text-stone-400">FieldLedger is a product operated by Axiom Group.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
+            <Link href="/privacy-policy" className="text-stone-200 underline underline-offset-2 hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/disclaimer" className="text-stone-200 underline underline-offset-2 hover:text-white">
+              Disclaimer
+            </Link>
+          </nav>
+        </div>
+      </div>
     </footer>
   );
 }

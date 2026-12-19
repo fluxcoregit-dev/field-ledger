@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "How to reach FieldLedger about a calculator or a correction.",
+  description: "How to reach FieldLedger and Axiom Group about a calculator, a correction, or privacy.",
 };
 
 export default function ContactPage() {
@@ -13,7 +13,12 @@ export default function ContactPage() {
         FieldLedger does not collect messages through a form. Calculator inputs stay in your browser, and this site does not ask for an account.
       </p>
       <p>
-        If a rate, fee, or formula looks wrong, note the calculator name, the inputs you used, and the result you expected. A public contact email belongs on this page once the site is operated on its own domain, so readers can report a correction.
+        If a rate, fee, or formula looks wrong, note the calculator name, the inputs you used, and the result you expected. Email{" "}
+        <a href="mailto:contact@axiomgroup.services">contact@axiomgroup.services</a>. FieldLedger is a product operated by Axiom Group (
+        <a href="https://axiomgroup.services" rel="noopener noreferrer">
+          https://axiomgroup.services
+        </a>
+        ).
       </p>
     </div>
   );

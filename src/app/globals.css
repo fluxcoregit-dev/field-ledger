@@ -109,6 +109,17 @@
   list-style: disc;
 }
 
+.article a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.article strong {
+  font-weight: 600;
+  color: #1c1917;
+}
+
 .ledger-panel {
   border: 1px solid #d6d3d1;
   border-radius: 6px;
