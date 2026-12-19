@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contact",
   description: "How to reach FieldLedger and Axiom Group about a calculator, a correction, or privacy.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

@@ -24,6 +24,8 @@ Open the address printed in the terminal.
 
 Ad slots stay hidden until both `NEXT_PUBLIC_ADSENSE_CLIENT` and `NEXT_PUBLIC_ADSENSE_SLOT` are set. After AdSense approval, put the publisher line in `public/ads.txt`. See `.env.example`.
 
+Set `NEXT_PUBLIC_SITE_URL` to the public origin, such as `https://fieldledger.com`. Canonical URLs, the sitemap, and robots.txt use that value.
+
 ## Tax and fee figures
 
 Tax pages use 2026 federal figures, including the $184,500 Social Security wage base, 2026 brackets and standard deductions, and the IRS mileage rates of 72.5 cents through June 30 and 76 cents from July 1. Etsy pages use the published US listing, transaction, and payment-processing fees. App Store and processor pages use the US rates cited on the methodology page.

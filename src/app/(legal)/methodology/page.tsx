@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Methodology",
   description: "Sources and formulas behind the FieldLedger calculators.",
+  alternates: { canonical: "/methodology" },
 };
 
 export default function MethodologyPage() {

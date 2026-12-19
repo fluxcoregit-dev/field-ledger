@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: "Financial, Tax & Legal Disclaimer",
   description:
     "FieldLedger results are estimates for planning only, not tax, legal, accounting, or investment advice.",
+  alternates: { canonical: "/disclaimer" },
 };
 
 export default function DisclaimerPage() {

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About",
   description: "What FieldLedger calculates, and what it leaves to a professional.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

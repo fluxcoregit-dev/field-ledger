@@ -7,6 +7,7 @@ import { CalculatorShell } from "@/components/calculator/CalculatorShell";
 import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 import { FinancialDisclaimer } from "@/components/calculator/FinancialDisclaimer";
 import { GuideSection } from "@/components/calculator/GuideSection";
+import { CalculatorJsonLd } from "@/components/calculator/CalculatorJsonLd";
 import { CalculatorFor } from "@/components/calculators/registry";
 import { getCalculator, relatedCalculators } from "@/config/calculators";
 import { categoryStyle } from "@/lib/category-style";
@@ -15,7 +16,25 @@ import { getGuide } from "@/lib/guides";
 export function calculatorMetadata(slug: string): Metadata {
   const calculator = getCalculator(slug);
   if (!calculator) return { title: "Calculator" };
-  return { title: calculator.title, description: calculator.description };
+  const path = `/calculators/${calculator.slug}`;
+  return {
+    title: { absolute: calculator.seoTitle },
+    description: calculator.metaDescription,
+    keywords: [calculator.primaryKeyword, ...calculator.secondaryKeywords],
+    alternates: { canonical: path },
+    openGraph: {
+      title: calculator.seoTitle,
+      description: calculator.metaDescription,
+      url: path,
+      type: "website",
+      siteName: "FieldLedger",
+    },
+    twitter: {
+      card: "summary",
+      title: calculator.seoTitle,
+      description: calculator.metaDescription,
+    },
+  };
 }
 
 export function CalculatorArticle({ slug }: { slug: string }) {
@@ -24,31 +43,9 @@ export function CalculatorArticle({ slug }: { slug: string }) {
   if (!calculator || !guide) notFound();
   const category = categoryStyle[calculator.category];
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebApplication",
-        name: calculator.title,
-        description: calculator.description,
-        applicationCategory: "FinanceApplication",
-        operatingSystem: "Any",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: guide.faqs.map((item) => ({
-          "@type": "Question",
-          name: item.q,
-          acceptedAnswer: { "@type": "Answer", text: item.a },
-        })),
-      },
-    ],
-  };
-
   return (
     <article className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <CalculatorJsonLd calculator={calculator} guide={guide} />
       <div className="h-[3px] w-full rounded-full" style={{ backgroundColor: category.accent }} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-muted-foreground">
@@ -61,12 +58,16 @@ export function CalculatorArticle({ slug }: { slug: string }) {
           <span className={`size-1.5 rounded-full ${category.dot}`} />
           {category.label}
         </span>
+        <span className="inline-flex items-center rounded-full border border-stone-300 bg-white px-2 py-1 font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-stone-600">
+          Updated for 2026
+        </span>
       </div>
-      <h1 className="mt-3 max-w-3xl font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] md:text-4xl">{calculator.title}</h1>
+      <h1 className="mt-3 max-w-3xl font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] md:text-4xl">{calculator.h1}</h1>
       <p className="mt-2 max-w-3xl font-sans text-base font-normal leading-[1.65] text-stone-700">{calculator.description}</p>
       <CalculatorShell accent={category.accent}>
         <CalculatorFor slug={slug} />
       </CalculatorShell>
+      <p className="mt-6 max-w-3xl font-sans text-base font-normal leading-[1.65] text-stone-700">{calculator.lead}</p>
       <FinancialDisclaimer />
       <AdSlot placement="after-calculator" />
       <GuideSection guide={guide} />

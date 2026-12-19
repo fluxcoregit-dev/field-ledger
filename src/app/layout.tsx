@@ -28,6 +28,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://fieldledger.com"),
   title: {
     default: "FieldLedger — US niche financial calculators",
     template: "%s · FieldLedger",

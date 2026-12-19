@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms",
   description: "Terms for using the FieldLedger calculators.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {

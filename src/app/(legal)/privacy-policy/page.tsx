@@ -4,6 +4,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "How FieldLedger, a product operated by Axiom Group, handles calculator inputs, cookies, advertising, and privacy rights.",
+  alternates: { canonical: "/privacy-policy" },
 };
 
 export default function PrivacyPolicyPage() {
