@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
-import Script from "next/script";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { NavigationProgressProvider } from "@/components/navigation/NavigationProgressProvider";
@@ -38,20 +37,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const adsense = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
-
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable} h-full`}>
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6919795763596634"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="flex min-h-full flex-col font-sans antialiased text-stone-900">
-        {adsense ? (
-          <Script
-            id="adsense"
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`}
-            crossOrigin="anonymous"
-            strategy="afterInteractive"
-          />
-        ) : null}
         <NavigationProgressProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
