@@ -28,6 +28,10 @@ export default function MethodologyPage() {
       <p>
         SaaS retention uses a monthly MRR bridge. NRR excludes new-customer revenue. Airbnb cash flow subtracts operating costs and an amortizing mortgage from booking revenue. Break-even occupancy uses fixed annual costs divided by the contribution from one booked night. The S corporation page compares self-employment tax with combined employee and employer FICA on the salary entered.
       </p>
+      <h2>DoorDash, digital Etsy, and API tokens</h2>
+      <p>
+        The DoorDash page treats gas as a cash cost from miles, MPG, and gas price, and uses the 2026 mileage rates only for the tax estimate. The digital Etsy page uses the same US fees as a physical order, with no shipping charge. The token calculator uses standard API list prices checked on 19 December 2026: OpenAI GPT-6 Luna, Terra, Sol, and Astra from OpenAI’s pricing page, and Claude Haiku 5.5, Sonnet 5.5, and Opus 5.5 from Anthropic’s published rates. Long-context tiers apply above 272,000 input tokens for those OpenAI models and above 100,000 input tokens for Haiku 5.5.
+      </p>
     </div>
   );
 }

@@ -47,7 +47,7 @@ export function TaxCalculator() {
         <NumberField id="other" label="Other taxable income" prefix="$" value={other} onChange={setOther} />
         <NumberField id="withholding" label="Federal tax already withheld" prefix="$" value={withholding} onChange={setWithholding} />
         <NumberField id="paid" label="Estimated payments already made" prefix="$" value={paid} onChange={setPaid} />
-        <NumberField id="state" label="Rough state income tax rate" suffix="%" value={stateRate} onChange={setStateRate} hint="Optional. This is a flat estimate, not a state form." />
+        <NumberField id="state" label="Rough state income tax rate" suffix="%" value={stateRate} onChange={setStateRate} hint="Optional. This is a flat estimate, not a state form." slider={{ min: 0, max: 13, step: 0.5 }} />
         <SelectField
           id="qbi"
           label="Apply simplified QBI deduction"

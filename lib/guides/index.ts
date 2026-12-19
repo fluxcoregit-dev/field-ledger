@@ -1,6 +1,7 @@
 import { airbnbGuide, saasGuide } from "@/lib/guides/business";
 import { taxGuide } from "@/lib/guides/tax";
 import { etsyGuide, offerGuide, rateGuide, rideshareGuide, scorpGuide } from "@/lib/guides/work";
+import { doordashGuide, etsyDigitalGuide, tokenGuide } from "@/lib/guides/niche";
 
 export type Guide = {
   explanation: { heading: string; paragraphs: string[] }[];
@@ -16,6 +17,9 @@ const guides: Record<string, Guide> = {
   "s-corp-salary-savings": scorpGuide,
   "freelance-hourly-rate": rateGuide,
   "etsy-seller-profit": etsyGuide,
+  "etsy-digital-product-fees": etsyDigitalGuide,
+  "doordash-driver-net": doordashGuide,
+  "openai-claude-token-cost": tokenGuide,
 };
 
 export function getGuide(slug: string) {

@@ -1,6 +1,6 @@
 # FieldLedger
 
-FieldLedger is a set of free US calculators for money questions that broad finance sites often leave too generic: freelance self-employment tax, SaaS churn and MRR, Airbnb ROI, 1099 versus W-2 offers, rideshare net pay, S corporation salary, freelance hourly rates, and Etsy order profit.
+FieldLedger is a set of free US calculators for money questions that broad finance sites often leave too generic: freelance self-employment tax, SaaS churn and MRR, Airbnb ROI, 1099 versus W-2 offers, rideshare and DoorDash net pay, S corporation salary, freelance hourly rates, Etsy order and digital-download profit, and OpenAI versus Claude API token cost.
 
 Each calculator page includes the tool, a step-by-step explanation, a worked example, and an FAQ. Results are estimates, not tax, legal, or investment advice.
 

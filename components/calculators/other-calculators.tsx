@@ -151,10 +151,10 @@ export function RateCalculator() {
       <form className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} />
         <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
-        <NumberField id="tax-rate" label="Combined tax set-aside" suffix="%" value={tax} onChange={setTax} hint="Include self-employment tax, income tax, and state tax." />
+        <NumberField id="tax-rate" label="Combined tax set-aside" suffix="%" value={tax} onChange={setTax} hint="Include self-employment tax, income tax, and state tax." slider={{ min: 10, max: 45, step: 1 }} />
         <NumberField id="weeks" label="Weeks worked" value={weeks} onChange={setWeeks} />
         <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} />
-        <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} />
+        <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} slider={{ min: 20, max: 90, step: 1 }} />
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Hourly rate to charge</p>
@@ -239,7 +239,7 @@ export function EtsyCalculator() {
         <NumberField id="sales-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="US payment processing applies to the total including sales tax. The 6.5% transaction fee does not." />
         <NumberField id="cogs" label="Cost of goods" prefix="$" value={cogs} onChange={setCogs} />
         <NumberField id="ship-cost" label="Actual shipping cost" prefix="$" value={shipCost} onChange={setShipCost} />
-        <NumberField id="ads" label="Offsite Ads fee, if this sale was attributed" suffix="%" value={ads} onChange={setAds} hint="Use 15% or 12% only when the order came from an Offsite Ad. Otherwise leave 0." />
+        <NumberField id="ads" label="Offsite Ads fee, if this sale was attributed" suffix="%" value={ads} onChange={setAds} hint="Use 15% or 12% only when the order came from an Offsite Ad. Otherwise leave 0." slider={{ min: 0, max: 15, step: 1 }} />
         <SelectField
           id="listing"
           label="Include the $0.20 listing fee"

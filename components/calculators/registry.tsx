@@ -1,4 +1,5 @@
 import { AirbnbCalculator } from "@/components/calculators/airbnb-calculator";
+import { DoorDashCalculator, EtsyDigitalCalculator, TokenCalculator } from "@/components/calculators/niche-calculators";
 import { EtsyCalculator, OfferCalculator, RateCalculator, RideshareCalculator, ScorpCalculator } from "@/components/calculators/other-calculators";
 import { SaasCalculator } from "@/components/calculators/saas-calculator";
 import { TaxCalculator } from "@/components/calculators/tax-calculator";
@@ -21,6 +22,12 @@ export function CalculatorFor({ slug }: { slug: string }) {
       return <RateCalculator />;
     case "etsy-seller-profit":
       return <EtsyCalculator />;
+    case "etsy-digital-product-fees":
+      return <EtsyDigitalCalculator />;
+    case "doordash-driver-net":
+      return <DoorDashCalculator />;
+    case "openai-claude-token-cost":
+      return <TokenCalculator />;
     default:
       return null;
   }

@@ -71,6 +71,30 @@ export const calculators: CalculatorMeta[] = [
       "Price one US Etsy order after the listing fee, 6.5% transaction fee, payment processing, optional Offsite Ads, materials, and shipping.",
     audience: "Etsy sellers",
   },
+  {
+    slug: "etsy-digital-product-fees",
+    title: "Etsy Digital Product Seller Fee and Profit Calculator",
+    shortTitle: "Etsy digital fees",
+    description:
+      "See what a US Etsy download keeps after the $0.20 listing fee, 6.5% transaction fee, payment processing, and optional Offsite Ads.",
+    audience: "Etsy printable and digital download sellers",
+  },
+  {
+    slug: "doordash-driver-net",
+    title: "US DoorDash Driver Net Earnings After Gas and Self-Employment Tax",
+    shortTitle: "DoorDash net pay",
+    description:
+      "Turn DoorDash base pay, tips, miles, MPG, and gas price into cash profit, the 2026 mileage deduction, self-employment tax, and hourly pay.",
+    audience: "DoorDash drivers in the United States",
+  },
+  {
+    slug: "openai-claude-token-cost",
+    title: "OpenAI vs Claude Token Cost Calculator",
+    shortTitle: "OpenAI vs Claude cost",
+    description:
+      "Compare monthly API cost for GPT-6 and Claude 5.5 models from input tokens, output tokens, request volume, and prompt caching.",
+    audience: "Developers choosing an AI API",
+  },
 ];
 
 export function getCalculator(slug: string) {

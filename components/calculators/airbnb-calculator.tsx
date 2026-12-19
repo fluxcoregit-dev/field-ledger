@@ -63,8 +63,8 @@ export function AirbnbCalculator() {
         <NumberField id="furnishing" label="Furnishing and setup" prefix="$" value={furnishing} onChange={setFurnishing} />
         <NumberField id="rate" label="Mortgage rate" suffix="%" value={rate} onChange={setRate} />
         <NumberField id="years" label="Loan term" suffix="years" value={years} onChange={setYears} />
-        <NumberField id="nightly" label="Average nightly rate" prefix="$" value={nightly} onChange={setNightly} />
-        <NumberField id="occ" label="Annual occupancy" suffix="%" value={occupancy} onChange={setOccupancy} hint="Use a full-year average, not peak season." />
+        <NumberField id="nightly" label="Average nightly rate" prefix="$" value={nightly} onChange={setNightly} slider={{ min: 50, max: 600, step: 5 }} />
+        <NumberField id="occ" label="Annual occupancy" suffix="%" value={occupancy} onChange={setOccupancy} hint="Use a full-year average, not peak season." slider={{ min: 20, max: 90, step: 1 }} />
         <NumberField id="stay" label="Average stay" suffix="nights" value={stay} onChange={setStay} />
         <NumberField id="clean-fee" label="Cleaning fee charged" prefix="$" value={cleanFee} onChange={setCleanFee} />
         <NumberField id="clean-cost" label="Cleaning cost per turn" prefix="$" value={cleanCost} onChange={setCleanCost} />

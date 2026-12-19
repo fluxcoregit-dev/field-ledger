@@ -12,6 +12,7 @@ export function NumberField({
   suffix,
   step = "any",
   min,
+  slider,
 }: {
   id: string;
   label: string;
@@ -22,6 +23,7 @@ export function NumberField({
   suffix?: string;
   step?: string;
   min?: number;
+  slider?: { min: number; max: number; step: number };
 }) {
   return (
     <label className="grid gap-1.5" htmlFor={id}>
@@ -48,6 +50,18 @@ export function NumberField({
           </span>
         ) : null}
       </span>
+      {slider ? (
+        <input
+          type="range"
+          min={slider.min}
+          max={slider.max}
+          step={slider.step}
+          value={Number.isFinite(Number(value)) ? Number(value) : slider.min}
+          onChange={(event) => onChange(event.target.value)}
+          aria-label={`${label} slider`}
+          className="mt-1 w-full accent-primary"
+        />
+      ) : null}
       {hint ? <span className="text-xs leading-5 text-muted-foreground">{hint}</span> : null}
     </label>
   );

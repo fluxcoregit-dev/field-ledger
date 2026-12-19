@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { calculateAirbnb } from "../lib/calculators/airbnb";
 import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "../lib/calculators/compare";
 import { calculateEtsy } from "../lib/calculators/etsy";
+import { doordashNet, etsyDigitalProfit, tokenCost } from "../lib/calculators/niche";
 import { mileageDeduction } from "../lib/calculators/mileage";
 import { calculateSaas } from "../lib/calculators/saas";
 import { estimateFederalTax, incomeTax, selfEmploymentTax } from "../lib/tax-2026";
@@ -164,6 +165,54 @@ describe("other niche calculators", () => {
       billableShare: 0.6,
     });
     assert.ok(result.hourly !== null && result.hourly > 80);
+  });
+
+  it("prices a digital Etsy download and a token comparison", () => {
+    const digital = etsyDigitalProfit({
+      price: 8,
+      salesTax: 0.64,
+      salesPerMonth: 120,
+      creationCost: 0.4,
+      offsiteAdsRate: 0,
+      includeListingFee: true,
+    });
+    assert.equal(digital.transactionFee, 0.52);
+    assert.ok(digital.profit > 6 && digital.profit < 7);
+    const sol = tokenCost({
+      modelId: "gpt-6.2-sol",
+      requests: 100_000,
+      inputTokens: 1500,
+      outputTokens: 400,
+      cachedShare: 0,
+    });
+    const sonnet = tokenCost({
+      modelId: "claude-sonnet-5-5",
+      requests: 100_000,
+      inputTokens: 1500,
+      outputTokens: 400,
+      cachedShare: 0,
+    });
+    assert.equal(sol.monthly, sonnet.monthly);
+    assert.ok(Math.abs(sol.perRequest - 0.007) < 0.0000001);
+  });
+
+  it("separates DoorDash gas cost from the mileage deduction", () => {
+    const result = doordashNet({
+      filingStatus: "single",
+      basePay: 18_000,
+      tips: 14_000,
+      promotions: 2_200,
+      milesH1: 7_000,
+      milesH2: 8_000,
+      mpg: 28,
+      gasPrice: 3.4,
+      otherCosts: 600,
+      onlineHours: 1_200,
+      stateRate: 0.04,
+    });
+    assert.equal(result.mileage, 11_155);
+    assert.ok(result.gasCost > 1_800 && result.gasCost < 1_850);
+    assert.ok(result.cashProfit > result.taxProfit);
   });
 
   it("compares sole-prop SE tax with S-corp payroll tax", () => {
