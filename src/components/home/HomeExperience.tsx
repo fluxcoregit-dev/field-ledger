@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState, type ComponentType } from "react";
 import {
   Bike,
@@ -18,6 +17,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
+import { NavigationLink } from "@/components/navigation/NavigationLink";
 import { calculators, type CalculatorCategory } from "@/config/calculators";
 import { money } from "@/lib/format";
 import { estimateFederalTax } from "@/lib/tax-2026";
@@ -208,12 +208,13 @@ export function HomeExperience() {
                 <AnimatedCurrency value={preview.se.seTax + preview.se.additionalMedicare} digits={2} className="text-[15px] font-medium leading-none text-white" />
               </div>
             </div>
-            <Link
+            <NavigationLink
               href={`/calculators/freelance-self-employment-tax?profit=${revenue}`}
+              label="Freelance SE tax"
               className="mt-5 inline-flex min-h-10 items-center rounded-md bg-emerald-400 px-3 text-sm font-medium text-stone-950 shadow-[0_0_24px_rgba(52,211,153,0.35)] transition-colors hover:bg-emerald-300 active:scale-[0.98]"
             >
               Open the full calculator
-            </Link>
+            </NavigationLink>
           </aside>
         </div>
       </section>
@@ -223,14 +224,15 @@ export function HomeExperience() {
           <h2 className="font-sans text-xl font-semibold leading-[1.3] tracking-[-0.015em] md:text-[22px]">Popular 2026 Scenarios</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {scenarios.map((scenario) => (
-              <Link
+              <NavigationLink
                 key={scenario.title}
                 href={scenario.href}
+                label={scenario.title}
                 className={`rounded-xl border border-stone-200 border-t-2 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${scenario.accent}`}
               >
                 <span className="block font-sans text-sm font-semibold leading-[1.4]">{scenario.title}</span>
                 <span className="mt-2 block font-sans text-base font-normal leading-[1.65] text-stone-700">{scenario.persona}</span>
-              </Link>
+              </NavigationLink>
             ))}
           </div>
         </div>
@@ -252,9 +254,10 @@ export function HomeExperience() {
                   const meta = toolMeta[item.slug];
                   const Icon = meta?.icon ?? Receipt;
                   return (
-                    <Link
+                    <NavigationLink
                       key={item.slug}
                       href={`/calculators/${item.slug}`}
+                      label={item.shortTitle}
                       className={`tool-card group flex items-start gap-4 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${group.hover}`}
                     >
                       <span className={`mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-md ${group.tint}`}>
@@ -273,7 +276,7 @@ export function HomeExperience() {
                       >
                         ↗
                       </span>
-                    </Link>
+                    </NavigationLink>
                   );
                 })}
             </div>

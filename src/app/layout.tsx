@@ -3,7 +3,7 @@ import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google"
 import Script from "next/script";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
-import { RouteProgress } from "@/components/layout/RouteProgress";
+import { NavigationProgressProvider } from "@/components/navigation/NavigationProgressProvider";
 import "./globals.css";
 
 const serif = Newsreader({
@@ -51,10 +51,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             strategy="afterInteractive"
           />
         ) : null}
-        <RouteProgress />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <NavigationProgressProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </NavigationProgressProvider>
       </body>
     </html>
   );

@@ -1,23 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { ChevronDown, LoaderCircle } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { FieldLedgerLogo } from "@/components/brand/FieldLedgerLogo";
+import { useNavigationProgress } from "@/components/navigation/NavigationProgressProvider";
 import { calculators } from "@/config/calculators";
 import { categoryStyle } from "@/lib/category-style";
 
 export function Navbar() {
-  const router = useRouter();
   const pathname = usePathname();
+  const { navigateTo, isPending, pendingLabel } = useNavigationProgress();
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const activeSlug = pathname.startsWith("/calculators/") ? pathname.slice("/calculators/".length) : "";
   const routeSlug = calculators.some((item) => item.slug === activeSlug) ? activeSlug : "";
-  const [pending, setPending] = useState<{ slug: string; pathname: string } | null>(null);
   const [open, setOpen] = useState(false);
-  const selectedSlug = pending?.pathname === pathname ? pending.slug : routeSlug;
-  const selected = calculators.find((item) => item.slug === selectedSlug);
+  const selected = calculators.find((item) => item.slug === routeSlug);
+  const triggerLabel = isPending && pendingLabel ? pendingLabel : selected ? selected.shortTitle : "All calculators";
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -45,9 +46,9 @@ export function Navbar() {
   }, []);
 
   function choose(slug: string) {
-    setPending({ slug, pathname });
+    const next = calculators.find((item) => item.slug === slug);
     setOpen(false);
-    router.push(slug ? `/calculators/${slug}` : "/");
+    navigateTo(slug ? `/calculators/${slug}` : "/", next?.shortTitle ?? "All calculators");
   }
 
   return (
@@ -67,8 +68,13 @@ export function Navbar() {
               onClick={() => setOpen((value) => !value)}
               className="inline-flex h-10 max-w-[16rem] items-center gap-2 rounded-md border border-stone-300 bg-card px-2.5 text-sm outline-none focus-visible:border-stone-900"
             >
-              {selected ? <span className={`size-2 shrink-0 rounded-full ${categoryStyle[selected.category].dot}`} /> : null}
-              <span className="truncate">{selected ? selected.shortTitle : "All calculators"}</span>
+              {selected && !isPending ? <span className={`size-2 shrink-0 rounded-full ${categoryStyle[selected.category].dot}`} /> : null}
+              <span className="truncate">{triggerLabel}</span>
+              {isPending ? (
+                <LoaderCircle className="size-3.5 shrink-0 animate-spin text-emerald-700" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="size-3.5 shrink-0 text-stone-500" aria-hidden="true" />
+              )}
               <kbd className="ml-1 hidden rounded border border-stone-300 px-1 font-mono text-[10px] font-semibold leading-4 text-stone-500 sm:inline">
                 /
               </kbd>
@@ -84,7 +90,7 @@ export function Navbar() {
                   <button
                     type="button"
                     role="option"
-                    aria-selected={selectedSlug === ""}
+                      aria-selected={routeSlug === ""}
                     onClick={() => choose("")}
                     className="flex w-full items-center px-3 py-2 text-left text-sm hover:bg-stone-50"
                   >
@@ -96,10 +102,10 @@ export function Navbar() {
                     <button
                       type="button"
                       role="option"
-                      aria-selected={selectedSlug === item.slug}
+                      aria-selected={routeSlug === item.slug}
                       onClick={() => choose(item.slug)}
                       className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-50 ${
-                        selectedSlug === item.slug ? "bg-stone-50 font-medium" : ""
+                        routeSlug === item.slug ? "bg-stone-50 font-medium" : ""
                       }`}
                     >
                       <span className={`size-2 shrink-0 rounded-full ${categoryStyle[item.category].dot}`} />

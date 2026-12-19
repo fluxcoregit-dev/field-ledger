@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { NavigationLink } from "@/components/navigation/NavigationLink";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { CalculatorShell } from "@/components/calculator/CalculatorShell";
@@ -76,13 +77,13 @@ export function CalculatorArticle({ slug }: { slug: string }) {
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {relatedCalculators(slug).map((item) => (
             <li key={item.slug}>
-              <Link href={`/calculators/${item.slug}`} className="block rounded-md border border-stone-300 bg-white p-4 hover:border-stone-900">
+              <NavigationLink href={`/calculators/${item.slug}`} label={item.shortTitle} className="block rounded-md border border-stone-300 bg-white p-4 hover:border-stone-900">
                 <span className="flex items-center gap-2">
                   <span className={`size-2 shrink-0 rounded-full ${categoryStyle[item.category].dot}`} />
                   <span className="font-sans text-sm font-semibold leading-[1.4]">{item.shortTitle}</span>
                 </span>
                 <span className="mt-1 block font-sans text-sm font-normal leading-[1.4] text-stone-700">{item.audience}</span>
-              </Link>
+              </NavigationLink>
             </li>
           ))}
         </ul>
