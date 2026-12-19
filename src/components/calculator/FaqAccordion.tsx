@@ -6,7 +6,7 @@ export function FaqAccordion({ faqs }: { faqs: Guide["faqs"] }) {
       <h2>FAQ</h2>
       <div className="mt-4 grid gap-3">
         {faqs.map((item) => (
-          <details key={item.q} className="group rounded-xl border border-border bg-card p-4">
+          <details key={item.q} className="group rounded-md border border-stone-300 bg-white p-4">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
               <span>{item.q}</span>
               <span

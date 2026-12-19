@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, ResultRow, parseAmount } from "@/components/fields";
+import { BreakdownBar, NumberField, ResultRow, parseAmount } from "@/components/fields";
 import { calculateSaas } from "@/lib/calculators/saas";
 import { money, pct } from "@/lib/format";
 
@@ -32,8 +32,8 @@ export function SaasCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
-        <NumberField id="start-mrr" label="Starting MRR" prefix="$" value={startingMrr} onChange={setStartingMrr} />
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <NumberField id="start-mrr" label="Starting MRR" prefix="$" value={startingMrr} onChange={setStartingMrr} presets={[{ value: "5000", label: "$5k" }, { value: "10000", label: "$10k" }, { value: "25000", label: "$25k" }]} />
         <NumberField id="new-mrr" label="New MRR" prefix="$" value={newMrr} onChange={setNewMrr} />
         <NumberField id="exp-mrr" label="Expansion MRR" prefix="$" value={expansionMrr} onChange={setExpansionMrr} hint="Upgrades and seat adds from customers you already had." />
         <NumberField id="con-mrr" label="Contraction MRR" prefix="$" value={contractionMrr} onChange={setContractionMrr} hint="Downgrades. Enter as a positive number." />
@@ -42,9 +42,10 @@ export function SaasCalculator() {
         <NumberField id="lost-cust" label="Customers lost" value={lostCustomers} onChange={setLostCustomers} />
         <NumberField id="new-cust" label="New customers" value={newCustomers} onChange={setNewCustomers} />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Ending MRR</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.endingMrr)}</p>
+        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{money(result.endingMrr)}</p>
+        <BreakdownBar net={result.endingMrr} taxes={parseAmount(churnedMrr) + parseAmount(contractionMrr)} fees={0} netLabel="Ending MRR" taxLabel="Churn and contraction" feeLabel="Platform/SE fees" />
         <div className="mt-4">
           <ResultRow label="ARR run rate" value={money(result.arr)} />
           <ResultRow label="Net new MRR" value={money(result.netNewMrr)} />

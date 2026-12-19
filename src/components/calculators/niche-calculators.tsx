@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { BreakdownBar, NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
 import { doordashNet, etsyDigitalProfit, TOKEN_MODELS, tokenCost } from "@/lib/calculators/niche";
 import { money, moneyExact, pct } from "@/lib/format";
 import type { FilingStatus } from "@/lib/tax-2026";
@@ -38,17 +38,25 @@ export function TokenCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="left-model" label="First model" value={left} onChange={setLeft} options={modelOptions} />
         <SelectField id="right-model" label="Second model" value={right} onChange={setRight} options={modelOptions} />
-        <NumberField id="requests" label="Requests per month" value={requests} onChange={setRequests} slider={{ min: 1000, max: 500000, step: 1000 }} />
+        <NumberField id="requests" label="Requests per month" value={requests} onChange={setRequests} slider={{ min: 1000, max: 500000, step: 1000 }} presets={[{ value: "50000", label: "50k" }, { value: "100000", label: "100k" }, { value: "250000", label: "250k" }]} />
         <NumberField id="in-tokens" label="Input tokens per request" value={inputTokens} onChange={setInputTokens} slider={{ min: 200, max: 20000, step: 100 }} />
         <NumberField id="out-tokens" label="Output tokens per request" value={outputTokens} onChange={setOutputTokens} slider={{ min: 50, max: 4000, step: 50 }} />
         <NumberField id="cached" label="Share of input tokens that are cached" suffix="%" value={cached} onChange={setCached} slider={{ min: 0, max: 90, step: 5 }} hint="Cached input is billed at the cache-read rate. Leave 0 if you do not use prompt caching." />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Lower monthly token cost</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{cheaper}</p>
+        <p className="font-heading text-4xl text-[#141413]">{cheaper}</p>
+        <BreakdownBar
+          net={Math.min(leftCost.monthly, rightCost.monthly)}
+          taxes={0}
+          fees={Math.abs(leftCost.monthly - rightCost.monthly)}
+          netLabel="Lower monthly cost"
+          taxLabel="Taxes/deductions"
+          feeLabel="Cost difference"
+        />
         <div className="mt-4">
           <ResultRow label={`${leftCost.model.name} per request`} value={moneyExact(leftCost.perRequest)} />
           <ResultRow label={`${leftCost.model.name} per month`} value={money(leftCost.monthly)} emphasize />
@@ -86,10 +94,10 @@ export function EtsyDigitalCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="digital-price" label="Download price" prefix="$" value={price} onChange={setPrice} slider={{ min: 1, max: 40, step: 0.5 }} />
         <NumberField id="digital-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="Processing includes sales tax. The 6.5% transaction fee does not, for a US seller." />
-        <NumberField id="digital-quantity" label="Quantity sold per month" value={quantity} onChange={setQuantity} slider={{ min: 10, max: 500, step: 5 }} />
+        <NumberField id="digital-quantity" label="Quantity sold per month" value={quantity} onChange={setQuantity} slider={{ min: 10, max: 500, step: 5 }} presets={[{ value: "50", label: "50" }, { value: "120", label: "120" }, { value: "250", label: "250" }]} />
         <NumberField id="digital-hosting" label="Digital file/software hosting cost per order" prefix="$" value={hosting} onChange={setHosting} hint="Storage, delivery software, or a file host, divided by orders. Leave 0 if the file costs nothing to deliver." />
         <NumberField id="digital-ads" label="Offsite Ads rate, if attributed" suffix="%" value={ads} onChange={setAds} slider={{ min: 0, max: 15, step: 1 }} />
         <SelectField
@@ -103,9 +111,10 @@ export function EtsyDigitalCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Monthly passive net profit</p>
-        <p className={`font-heading text-4xl font-bold ${result.monthlyProfit < 0 ? "text-destructive" : "text-emerald-700"}`}>{money(result.monthlyProfit)}</p>
+        <p className={`font-mono text-4xl font-semibold tabular-nums ${result.monthlyProfit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>{money(result.monthlyProfit)}</p>
+        <BreakdownBar net={result.monthlyProfit} taxes={result.hostingCost * parseAmount(quantity)} fees={result.fees * parseAmount(quantity)} taxLabel="Hosting" feeLabel="Etsy fees" />
         <div className="mt-4">
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
           <ResultRow label="Transaction fee, 6.5%" value={moneyExact(result.transactionFee)} />
@@ -155,12 +164,12 @@ export function DoorDashCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="dash-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
-        <NumberField id="base" label="Base pay" prefix="$" value={base} onChange={setBase} />
+        <NumberField id="base" label="Base pay" prefix="$" value={base} onChange={setBase} presets={[{ value: "12000", label: "$12k" }, { value: "18000", label: "$18k" }, { value: "30000", label: "$30k" }]} />
         <NumberField id="tips" label="Customer tips" prefix="$" value={tips} onChange={setTips} />
         <NumberField id="promo" label="Peak pay and promotions" prefix="$" value={promo} onChange={setPromo} />
-        <NumberField id="dash-hours" label="Active dash hours" value={hours} onChange={setHours} hint="Hours on an active dash, including waits between orders." />
+        <NumberField id="dash-hours" label="Active dash hours" value={hours} onChange={setHours} hint="Hours on an active dash, including waits between orders." presets={[{ value: "800", label: "800 hrs" }, { value: "1200", label: "1,200 hrs" }, { value: "1600", label: "1,600 hrs" }]} />
         <NumberField id="dash-miles" label="Delivery miles" value={miles} onChange={setMiles} hint="Used when the tax estimate follows the IRS mileage rate." />
         <NumberField id="gallons" label="Gallons of gas" value={gallons} onChange={setGallons} />
         <NumberField id="gas" label="Gas price per gallon" prefix="$" value={gas} onChange={setGas} slider={{ min: 2, max: 6, step: 0.05 }} />
@@ -189,9 +198,10 @@ export function DoorDashCalculator() {
         <NumberField id="dash-other" label="Other cash costs" prefix="$" value={other} onChange={setOther} hint="Hot bags, phone share, parking, and tolls." />
         <NumberField id="dash-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} slider={{ min: 0, max: 13, step: 0.5 }} />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Effective hourly wage after fuel and self-employment tax</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.hourlyAfterTax ?? 0)}</p>
+        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{moneyExact(result.hourlyAfterTax ?? 0)}</p>
+        <BreakdownBar net={result.afterTax} taxes={result.totalTax} fees={result.gasCost + parseAmount(other)} feeLabel="Fuel and costs" />
         <div className="mt-4">
           <ResultRow label="Total DoorDash pay" value={money(result.payouts)} />
           <ResultRow label="Fuel cost" value={moneyExact(result.gasCost)} />

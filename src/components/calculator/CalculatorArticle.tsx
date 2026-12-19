@@ -67,7 +67,7 @@ export function CalculatorArticle({ slug }: { slug: string }) {
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {relatedCalculators(slug).map((item) => (
             <li key={item.slug}>
-              <Link href={`/calculators/${item.slug}`} className="block rounded-xl border border-border bg-card p-4 hover:border-primary">
+              <Link href={`/calculators/${item.slug}`} className="block rounded-md border border-stone-300 bg-white p-4 hover:border-stone-900">
                 <span className="font-medium">{item.shortTitle}</span>
                 <span className="mt-1 block text-sm text-muted-foreground">{item.audience}</span>
               </Link>

@@ -21,7 +21,7 @@ export function AdSlot({ placement }: { placement: "after-calculator" | "after-g
 
   return (
     <aside
-      className="my-6 flex min-h-[90px] items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-card/60"
+      className="my-6 flex min-h-[90px] items-center justify-center overflow-hidden rounded-md border border-dashed border-stone-300 bg-white"
       style={{ minHeight: 90 }}
       aria-label="Advertisement"
       data-ad-placement={placement}

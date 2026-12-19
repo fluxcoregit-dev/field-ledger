@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, ResultRow, parseAmount } from "@/components/fields";
+import { BreakdownBar, NumberField, ResultRow, parseAmount } from "@/components/fields";
 import { calculateAirbnb } from "@/lib/calculators/airbnb";
 import { money, moneyExact, pct } from "@/lib/format";
 
@@ -56,14 +56,14 @@ export function AirbnbCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="price" label="Purchase price" prefix="$" value={price} onChange={setPrice} />
         <NumberField id="down" label="Down payment" suffix="%" value={down} onChange={setDown} />
         <NumberField id="closing" label="Closing costs" prefix="$" value={closing} onChange={setClosing} />
         <NumberField id="furnishing" label="Furnishing and setup" prefix="$" value={furnishing} onChange={setFurnishing} />
         <NumberField id="rate" label="Mortgage rate" suffix="%" value={rate} onChange={setRate} />
         <NumberField id="years" label="Loan term" suffix="years" value={years} onChange={setYears} />
-        <NumberField id="nightly" label="Average nightly rate" prefix="$" value={nightly} onChange={setNightly} slider={{ min: 50, max: 600, step: 5 }} />
+        <NumberField id="nightly" label="Average nightly rate" prefix="$" value={nightly} onChange={setNightly} slider={{ min: 50, max: 600, step: 5 }} presets={[{ value: "150", label: "$150" }, { value: "220", label: "$220" }, { value: "300", label: "$300" }]} />
         <NumberField id="occ" label="Annual occupancy" suffix="%" value={occupancy} onChange={setOccupancy} hint="Use a full-year average, not peak season." slider={{ min: 20, max: 90, step: 1 }} />
         <NumberField id="stay" label="Average stay" suffix="nights" value={stay} onChange={setStay} />
         <NumberField id="clean-fee" label="Cleaning fee charged" prefix="$" value={cleanFee} onChange={setCleanFee} />
@@ -78,9 +78,10 @@ export function AirbnbCalculator() {
         <NumberField id="hoa" label="HOA per month" prefix="$" value={hoa} onChange={setHoa} />
         <NumberField id="other" label="Other annual costs" prefix="$" value={other} onChange={setOther} />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Annual cash flow after debt</p>
-        <p className={`font-heading text-4xl font-bold ${result.cashFlow < 0 ? "text-destructive" : "text-emerald-700"}`}>{money(result.cashFlow)}</p>
+        <p className={`font-mono text-4xl font-semibold tabular-nums ${result.cashFlow < 0 ? "text-destructive" : "text-[#0F5132]"}`}>{money(result.cashFlow)}</p>
+        <BreakdownBar net={result.cashFlow} taxes={result.operatingCosts} fees={result.monthlyMortgage * 12} taxLabel="Operating costs" feeLabel="Debt service" />
         <div className="mt-4">
           <ResultRow label="Gross booking revenue" value={money(result.grossRevenue)} />
           <ResultRow label="Operating costs" value={money(result.operatingCosts)} />

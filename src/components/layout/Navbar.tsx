@@ -11,7 +11,7 @@ export function Navbar() {
   const selected = calculators.some((item) => item.slug === activeSlug) ? activeSlug : "";
 
   return (
-    <header className="border-b border-border bg-card/80">
+    <header className="border-b border-stone-300 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
         <Link href="/" className="font-heading text-xl tracking-tight text-primary">
           FieldLedger
@@ -20,7 +20,7 @@ export function Navbar() {
           <label className="flex items-center gap-2">
             <span className="sr-only">Open a calculator</span>
             <select
-              className="h-11 max-w-[14rem] rounded-lg border border-input bg-card px-2 text-sm"
+              className="h-11 max-w-[14rem] rounded-md border border-stone-300 bg-card px-2 text-sm outline-none focus-visible:border-stone-900"
               value={selected}
               onChange={(event) => {
                 const slug = event.target.value;

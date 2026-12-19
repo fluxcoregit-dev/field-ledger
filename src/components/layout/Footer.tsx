@@ -47,7 +47,7 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border bg-card">
+    <footer className="mt-auto border-t border-stone-300 bg-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="font-heading text-lg text-primary">FieldLedger</p>

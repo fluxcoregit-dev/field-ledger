@@ -15,6 +15,7 @@ export function NumberField({
   prefix,
   suffix,
   slider,
+  presets,
 }: {
   id: string;
   label: string;
@@ -24,6 +25,7 @@ export function NumberField({
   prefix?: string;
   suffix?: string;
   slider?: { min: number; max: number; step: number };
+  presets?: { value: string; label: string }[];
 }) {
   const currency = prefix === "$";
   const [focused, setFocused] = useState(false);
@@ -32,12 +34,32 @@ export function NumberField({
 
   return (
     <div className="grid content-start gap-1.5 self-start">
-      <label className="text-sm font-medium text-foreground" htmlFor={id}>
-        {label}
-      </label>
-      <div className="flex h-11 items-center rounded-lg border border-input bg-card px-2.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="text-sm font-medium text-foreground" htmlFor={id}>
+          {label}
+        </label>
+        {presets ? (
+          <div className="flex flex-wrap gap-1">
+            {presets.map((preset) => (
+              <button
+                key={preset.value}
+                type="button"
+                onClick={() => onChange(preset.value)}
+                className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                  value === preset.value
+                    ? "border-stone-900 bg-stone-900 text-white"
+                    : "border-stone-300 bg-white text-stone-700 hover:border-stone-900"
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <div className="flex h-11 items-center rounded-md border border-stone-300 bg-white px-2.5 focus-within:border-stone-900">
         {prefix ? (
-          <span className="shrink-0 select-none pr-1.5 text-sm text-muted-foreground">{prefix}</span>
+          <span className="shrink-0 select-none pr-1.5 font-mono text-sm tabular-nums text-muted-foreground">{prefix}</span>
         ) : null}
         <Input
           id={id}
@@ -48,10 +70,10 @@ export function NumberField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onChange={(event) => onChange(sanitizeAmountInput(event.target.value))}
-          className="h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-sm dark:bg-transparent"
+          className="h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 font-mono text-sm tabular-nums shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-sm dark:bg-transparent"
         />
         {suffix ? (
-          <span className="shrink-0 select-none pl-1.5 text-sm text-muted-foreground">{suffix}</span>
+          <span className="shrink-0 select-none pl-1.5 font-mono text-sm tabular-nums text-muted-foreground">{suffix}</span>
         ) : null}
       </div>
       {slider ? (
@@ -63,7 +85,7 @@ export function NumberField({
           value={Number.isFinite(sliderValue) ? sliderValue : slider.min}
           onChange={(event) => onChange(event.target.value)}
           aria-label={`${label} slider`}
-          className="mt-1 h-11 w-full accent-primary"
+          className="mt-1 h-11 w-full accent-stone-900"
         />
       ) : null}
       {hint ? <p className="text-xs leading-5 text-muted-foreground">{hint}</p> : null}
@@ -93,7 +115,7 @@ export function SelectField({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="h-11 rounded-md border border-stone-300 bg-white px-2.5 text-sm outline-none focus-visible:border-stone-900"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -125,7 +147,9 @@ export function PresetButtons({
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`min-h-11 rounded-lg border px-3 text-sm ${value === option.value ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+            className={`min-h-9 rounded-md border px-2.5 font-mono text-xs tabular-nums ${
+              value === option.value ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"
+            }`}
           >
             {option.label}
           </button>
@@ -137,13 +161,70 @@ export function PresetButtons({
 
 export function ResultRow({ label, value, emphasize = false }: { label: string; value: string; emphasize?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-border/70 py-2 last:border-0">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className={`text-right font-medium ${emphasize ? "font-heading text-xl text-primary" : ""}`}>{value}</span>
+    <div
+      className={`flex items-baseline justify-between gap-4 py-2 ${
+        emphasize ? "mt-1 border-t-[3px] border-double border-stone-300 pt-3 font-semibold" : "border-b border-stone-200"
+      }`}
+    >
+      <span className={`text-sm ${emphasize ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
+      <span className={`text-right font-mono tabular-nums ${emphasize ? "text-base" : "text-sm font-medium"}`}>{value}</span>
     </div>
   );
 }
 
 export function ResultSection({ title }: { title: string }) {
   return <h2 className="pt-1 font-heading text-lg text-foreground">{title}</h2>;
+}
+
+function share(part: number, total: number): number {
+  if (total <= 0) return 0;
+  return (Math.max(0, part) / total) * 100;
+}
+
+export function BreakdownBar({
+  net,
+  taxes,
+  fees,
+  netLabel = "Net take-home",
+  taxLabel = "Taxes/deductions",
+  feeLabel = "Platform/SE fees",
+}: {
+  net: number;
+  taxes: number;
+  fees: number;
+  netLabel?: string;
+  taxLabel?: string;
+  feeLabel?: string;
+}) {
+  const netShare = Math.max(0, net);
+  const taxShare = Math.max(0, taxes);
+  const feeShare = Math.max(0, fees);
+  const total = netShare + taxShare + feeShare;
+  const netPct = share(netShare, total);
+  const taxPct = share(taxShare, total);
+  const feePct = total > 0 ? Math.max(0, 100 - netPct - taxPct) : 0;
+
+  return (
+    <div className="mt-4">
+      <div className="flex h-[10px] overflow-hidden rounded-sm bg-[#f3f2ee]" role="img" aria-label="Split of net take-home, taxes and deductions, and fees">
+        <span className="h-full bg-[#0F5132]" style={{ width: `${netPct}%` }} />
+        <span className="h-full bg-amber-600" style={{ width: `${taxPct}%` }} />
+        <span className="h-full bg-stone-400" style={{ width: `${feePct}%` }} />
+      </div>
+      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+        <span>
+          <span className="mr-1 inline-block size-1.5 rounded-sm bg-[#0F5132]" />
+          {netLabel} {netPct.toFixed(0)}%
+        </span>
+        <span>
+          <span className="mr-1 inline-block size-1.5 rounded-sm bg-amber-600" />
+          {taxLabel} {taxPct.toFixed(0)}%
+        </span>
+        <span>
+          <span className="mr-1 inline-block size-1.5 rounded-sm bg-stone-400" />
+          {feeLabel} {feePct.toFixed(0)}%
+        </span>
+      </p>
+    </div>
+  );
 }

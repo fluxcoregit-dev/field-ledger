@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, PresetButtons, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
+import { BreakdownBar, NumberField, PresetButtons, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
 import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "@/lib/calculators/compare";
 import { calculateEtsy } from "@/lib/calculators/etsy";
 import { money, moneyExact, num, pct, wholeDollars } from "@/lib/format";
@@ -52,25 +52,26 @@ export function OfferCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start items-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start items-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="offer-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
-        <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} />
+        <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="benefits" label="Annual value of W-2 benefits" prefix="$" value={benefits} onChange={setBenefits} hint="Health insurance, retirement match, and other benefits you would lose." />
-        <NumberField id="contract" label="1099 contract pay" prefix="$" value={contract} onChange={setContract} />
+        <NumberField id="contract" label="1099 contract pay" prefix="$" value={contract} onChange={setContract} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="expenses" label="Contractor business expenses" prefix="$" value={expenses} onChange={setExpenses} />
         <NumberField id="offer-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <p className={`text-sm ${contractorAhead ? "text-emerald-800" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
+        <p className={`text-sm ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
           {contractorAhead
             ? `1099 take-home minus W-2 package: +${money(gap)}`
             : w2Ahead
               ? `W-2 package beats 1099 by ${money(-gap)}`
               : "1099 take-home and W-2 package match"}
         </p>
-        <p className={`font-heading text-4xl font-bold ${contractorAhead ? "text-emerald-700" : w2Ahead ? "text-amber-800" : "text-foreground"}`}>
+        <p className={`font-mono text-4xl font-semibold tabular-nums ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-foreground"}`}>
           {contractorAhead ? `+${money(gap)}` : w2Ahead ? money(-gap) : money(0)}
         </p>
+        <BreakdownBar net={contractorTakeHome} taxes={contractorIncomeTax} fees={contractorSeTax + expensesAmount} />
         <div className="mt-4">
           <ResultSection title="W-2 Breakdown" />
           <ResultRow label="W-2 salary" value={money(salaryAmount)} />
@@ -126,11 +127,11 @@ export function RideshareCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <div className="sm:col-span-2">
           <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         </div>
-        <NumberField id="app-one-gross" label="App 1 gross fares" prefix="$" value={appOneGross} onChange={setAppOneGross} hint="Customer fares and tips before the platform fee." />
+        <NumberField id="app-one-gross" label="App 1 gross fares" prefix="$" value={appOneGross} onChange={setAppOneGross} hint="Customer fares and tips before the platform fee." presets={[{ value: "20000", label: "$20k" }, { value: "28000", label: "$28k" }, { value: "42000", label: "$42k" }]} />
         <NumberField id="app-one-fee" label="App 1 platform service fee" suffix="%" value={appOneFee} onChange={setAppOneFee} />
         <NumberField id="app-two-gross" label="App 2 gross fares" prefix="$" value={appTwoGross} onChange={setAppTwoGross} hint="Leave 0 if you drove for only one app." />
         <NumberField id="app-two-fee" label="App 2 platform service fee" suffix="%" value={appTwoFee} onChange={setAppTwoFee} />
@@ -140,9 +141,10 @@ export function RideshareCalculator() {
         <NumberField id="hours" label="Hours worked" value={hours} onChange={setHours} />
         <NumberField id="ride-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Net after platform fees, mileage, and estimated tax</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.afterTax)}</p>
+        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{money(result.afterTax)}</p>
+        <BreakdownBar net={result.afterTax} taxes={result.totalTax + parseAmount(other)} fees={result.platformFees} />
         <div className="mt-4">
           <ResultRow label="Gross fares, both apps" value={money(result.gross)} />
           <ResultRow label="App 1 platform fee" value={moneyExact(result.appOneFee)} />
@@ -184,8 +186,8 @@ export function RateCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
-        <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} />
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
         <NumberField id="tax-rate" label="Combined tax set-aside" suffix="%" value={tax} onChange={setTax} hint="Include self-employment tax, income tax, and state tax." slider={{ min: 10, max: 45, step: 1 }} />
         <PresetButtons
@@ -200,12 +202,13 @@ export function RateCalculator() {
           ]}
         />
         <NumberField id="weeks" label="Weeks worked" value={weeks} onChange={setWeeks} />
-        <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} />
+        <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} presets={[{ value: "20", label: "20 hrs" }, { value: "40", label: "40 hrs" }]} />
         <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} slider={{ min: 20, max: 90, step: 1 }} />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Hourly rate to charge</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.hourly ?? 0)}</p>
+        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{moneyExact(result.hourly ?? 0)}</p>
+        <BreakdownBar net={parseAmount(goal)} taxes={Math.max(0, result.grossNeeded - parseAmount(goal) - parseAmount(expenses))} fees={parseAmount(expenses)} />
         <div className="mt-4">
           <ResultRow label="Gross revenue needed" value={money(result.grossNeeded)} />
           <ResultRow label="Billable hours" value={num(result.billableHours, 0)} />
@@ -235,15 +238,16 @@ export function ScorpCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="scorp-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
-        <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} />
-        <NumberField id="scorp-salary" label="Reasonable W-2 salary" prefix="$" value={salary} onChange={setSalary} />
+        <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
+        <NumberField id="scorp-salary" label="Reasonable W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "60000", label: "$60k" }, { value: "70000", label: "$70k" }, { value: "90000", label: "$90k" }]} />
         <NumberField id="scorp-cost" label="Extra payroll and filing cost" prefix="$" value={cost} onChange={setCost} />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Estimated payroll-tax difference</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.estimatedSavings)}</p>
+        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{money(result.estimatedSavings)}</p>
+        <BreakdownBar net={result.distribution} taxes={result.payrollTax} fees={parseAmount(cost)} netLabel="Profit left" taxLabel="Payroll tax" feeLabel="Filing cost" />
         <div className="mt-4">
           <ResultRow label="Sole proprietor SE tax" value={moneyExact(result.solePropSeTax)} />
           <ResultRow label="S corp employee FICA" value={moneyExact(result.employeeFica)} />
@@ -280,8 +284,8 @@ export function EtsyCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
-        <NumberField id="item" label="Item price" prefix="$" value={price} onChange={setPrice} />
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <NumberField id="item" label="Item price" prefix="$" value={price} onChange={setPrice} presets={[{ value: "20", label: "$20" }, { value: "40", label: "$40" }, { value: "80", label: "$80" }]} />
         <NumberField id="ship" label="Shipping charged to buyer" prefix="$" value={ship} onChange={setShip} />
         <NumberField id="sales-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="US payment processing applies to the total including sales tax. The 6.5% transaction fee does not." />
         <NumberField id="cogs" label="Cost of goods" prefix="$" value={cogs} onChange={setCogs} />
@@ -298,9 +302,10 @@ export function EtsyCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Profit on this order</p>
-        <p className={`font-heading text-4xl font-bold ${result.profit < 0 ? "text-destructive" : "text-emerald-700"}`}>{moneyExact(result.profit)}</p>
+        <p className={`font-mono text-4xl font-semibold tabular-nums ${result.profit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>{moneyExact(result.profit)}</p>
+        <BreakdownBar net={result.profit} taxes={parseAmount(cogs) + parseAmount(shipCost)} fees={result.totalFees} taxLabel="Goods and shipping" feeLabel="Etsy fees" />
         <div className="mt-4">
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
           <ResultRow label="Transaction fee, 6.5%" value={moneyExact(result.transactionFee)} />

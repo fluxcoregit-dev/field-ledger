@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { BreakdownBar, NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
 import { appStoreNet, compareProcessors } from "@/lib/calculators/fees";
 import { moneyExact, pct } from "@/lib/format";
 
@@ -18,9 +18,9 @@ export function AppStoreCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
         <NumberField id="app-price" label="Price Apple uses for commission" prefix="$" value={price} onChange={setPrice} slider={{ min: 0.99, max: 99.99, step: 1 }} hint="Enter the price net of tax Apple collects and remits." />
-        <NumberField id="app-units" label="Paid units" value={units} onChange={setUnits} slider={{ min: 1, max: 5000, step: 1 }} />
+        <NumberField id="app-units" label="Paid units" value={units} onChange={setUnits} slider={{ min: 1, max: 5000, step: 1 }} presets={[{ value: "100", label: "100" }, { value: "500", label: "500" }, { value: "1000", label: "1,000" }]} />
         <SelectField
           id="app-program"
           label="Commission"
@@ -32,9 +32,10 @@ export function AppStoreCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Net proceeds</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.net)}</p>
+        <p className="font-mono text-4xl font-semibold tabular-nums text-[#0F5132]">{moneyExact(result.net)}</p>
+        <BreakdownBar net={result.net} taxes={0} fees={result.commission} feeLabel="Apple commission" />
         <div className="mt-4">
           <ResultRow label="Gross customer price" value={moneyExact(result.gross)} />
           <ResultRow label="Apple commission" value={moneyExact(result.commission)} />
@@ -59,8 +60,8 @@ export function ProcessorCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
-        <NumberField id="order-amount" label="Order amount" prefix="$" value={amount} onChange={setAmount} slider={{ min: 5, max: 500, step: 5 }} />
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(event) => event.preventDefault()}>
+        <NumberField id="order-amount" label="Order amount" prefix="$" value={amount} onChange={setAmount} slider={{ min: 5, max: 500, step: 5 }} presets={[{ value: "25", label: "$25" }, { value: "50", label: "$50" }, { value: "100", label: "$100" }]} />
         <NumberField id="order-count" label="Transactions" value={transactions} onChange={setTransactions} slider={{ min: 1, max: 2000, step: 1 }} />
         <SelectField
           id="order-region"
@@ -73,9 +74,10 @@ export function ProcessorCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Stripe fees</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.stripe.fees)}</p>
+        <p className="font-mono text-4xl font-semibold tabular-nums text-[#141413]">{moneyExact(result.stripe.fees)}</p>
+        <BreakdownBar net={result.stripe.net} taxes={0} fees={result.stripe.fees} feeLabel="Stripe fees" />
         <div className="mt-4">
           <ResultRow label="Gross sales" value={moneyExact(result.stripe.gross)} />
           <ResultRow label="Stripe net" value={moneyExact(result.stripe.net)} />

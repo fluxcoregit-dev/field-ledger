@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NumberField, PresetButtons, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { BreakdownBar, NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
 import { moneyExact, pct } from "@/lib/format";
 import { estimateFederalTax, type FilingStatus } from "@/lib/tax-2026";
 
@@ -40,19 +40,9 @@ export function TaxCalculator() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-      <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+      <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
-        <NumberField id="profit" label="Schedule C net profit" prefix="$" value={profit} onChange={setProfit} hint="Income minus business expenses, not gross 1099 totals." slider={{ min: 0, max: 250000, step: 1000 }} />
-        <PresetButtons
-          label="Try a profit"
-          value={profit}
-          onChange={setProfit}
-          options={[
-            { value: "40000", label: "$40,000" },
-            { value: "80000", label: "$80,000" },
-            { value: "120000", label: "$120,000" },
-          ]}
-        />
+        <NumberField id="profit" label="Schedule C net profit" prefix="$" value={profit} onChange={setProfit} hint="Income minus business expenses, not gross 1099 totals." slider={{ min: 0, max: 250000, step: 1000 }} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="w2" label="W-2 wages, if any" prefix="$" value={w2} onChange={setW2} hint="Social Security wages already taxed at a job reduce the SE wage base." />
         <NumberField id="other" label="Other taxable income" prefix="$" value={other} onChange={setOther} />
         <NumberField id="withholding" label="Federal tax already withheld" prefix="$" value={withholding} onChange={setWithholding} />
@@ -69,11 +59,19 @@ export function TaxCalculator() {
           ]}
         />
       </form>
-      <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <aside className="rounded-md border border-stone-300 bg-white p-5 sm:p-6">
         <p className="text-sm text-muted-foreground">Estimated 2026 tax still to pay</p>
-        <p className="mt-1 font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.remaining)}</p>
+        <p className="mt-1 font-mono text-4xl font-semibold tabular-nums text-[#141413]">{moneyExact(result.remaining)}</p>
+        <BreakdownBar
+          net={Math.max(0, parseAmount(profit) + parseAmount(w2) + parseAmount(other) - result.totalTax)}
+          taxes={result.incomeTax + result.stateTax}
+          fees={result.se.seTax + result.se.additionalMedicare}
+          netLabel="Income left"
+          taxLabel="Income tax"
+          feeLabel="Self-employment tax"
+        />
         <p className="mt-2 text-sm text-muted-foreground">About {moneyExact(result.quarterly)} per remaining quarterly payment if you split the balance four ways.</p>
-        <div className="mt-5 rounded-xl bg-secondary p-4 text-foreground">
+        <div className="mt-5 rounded-md border border-stone-300 bg-[#f3f2ee] p-4 text-foreground">
           <ResultRow label="Self-employment tax" value={moneyExact(result.se.seTax)} />
           <ResultRow label="Social Security portion" value={moneyExact(result.se.socialSecurity)} />
           <ResultRow label="Medicare portion" value={moneyExact(result.se.medicare)} />
