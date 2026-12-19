@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { calculators } from "@/config/calculators";
 
 export function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
+  const activeSlug = pathname.startsWith("/calculators/") ? pathname.slice("/calculators/".length) : "";
+  const selected = calculators.some((item) => item.slug === activeSlug) ? activeSlug : "";
 
   return (
     <header className="border-b border-border bg-card/80">
@@ -18,12 +21,13 @@ export function Navbar() {
             <span className="sr-only">Open a calculator</span>
             <select
               className="h-11 max-w-[14rem] rounded-lg border border-input bg-card px-2 text-sm"
-              defaultValue=""
+              value={selected}
               onChange={(event) => {
-                if (event.target.value) router.push(`/calculators/${event.target.value}`);
+                const slug = event.target.value;
+                router.push(slug ? `/calculators/${slug}` : "/");
               }}
             >
-              <option value="">Choose a calculator</option>
+              <option value="">All calculators</option>
               {calculators.map((item) => (
                 <option key={item.slug} value={item.slug}>
                   {item.shortTitle}

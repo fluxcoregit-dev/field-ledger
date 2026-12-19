@@ -53,32 +53,32 @@ export const offerGuide = {
 export const rideshareGuide = {
   explanation: [
     {
-      heading: "Cash in the account is not the same as taxable profit",
+      heading: "Two apps and two 2026 mileage rates",
       paragraphs: [
-        "A rideshare or delivery driver can deposit $42,000 and still have a much smaller profit after the car. Taxable profit can be different again. The IRS standard mileage rate is a deduction, not a reimbursement. In 2026 the business rate is 72.5 cents a mile from January 1 through June 30. It is 76 cents a mile from July 1 through December 31. Those rates already stand in for fuel, insurance, repairs, and depreciation. If you deduct mileage, you generally do not also deduct those same vehicle costs.",
-        "This calculator keeps two results apart. Cash profit is payouts minus the cash you actually spent. Tax profit is payouts minus the mileage deduction, or minus actual vehicle costs if you choose that method. Tax is then estimated on the tax profit. Hourly figures use cash. A mileage deduction does not put cash back in your pocket by itself.",
+        "A driver who runs two apps does not keep the fare the rider paid. Each platform keeps a service fee, and the fee rate can differ by app. The IRS mileage rate also changed in the middle of 2026. Miles from January 1 through June 30 use 72.5 cents. Miles from July 1 through December 31 use 76 cents. A year that mixes both halves needs both rates. This page compares the two apps after their fees, then splits the mileage deduction at that July change.",
+        "Use this page when the question is which app, or which mix of apps, still pays after the platform fee and the mileage deduction. Use the DoorDash page when the question is fuel cost, active dash hours, and hourly pay after gas and self-employment tax. The standard mileage rate is a tax deduction. It is not cash the app pays back.",
       ],
     },
     {
       heading: "Step by step",
       paragraphs: [
-        "Enter the payouts the apps actually sent you, including tips paid to you. Split business miles into January through June and July through December. The midyear rate change needs that split. Use the miles your log supports as business miles.",
-        "Enter actual cash vehicle costs even if you plan to use the standard mileage rate. Those costs drive cash profit and hourly pay. Other expenses can include a phone share, tolls, parking, and supplies. If the app summary already shows net payouts after fees, do not subtract the same fees again.",
-        "Choose standard mileage or actual vehicle costs for the tax deduction. The page estimates 2026 self-employment tax and federal income tax on that profit. It can add an optional flat state rate. It then subtracts that tax from cash profit. Quarterly set-aside is the estimated tax divided by four. Hourly cash uses the hours you worked, including waiting time if that is how you count the job.",
+        "Enter gross fares for each app, including tips paid through that app. Enter each app’s platform service fee as a percent of those gross fares. If one app already reports only the net deposit, enter that deposit as the gross fare and set the fee to zero so the fee is not subtracted twice. Leave the second app at zero if you drove for only one platform.",
+        "Split business miles into January through June and July through December. The page multiplies the first half by 72.5 cents and the second half by 76 cents. It also shows the extra deduction created by the 3.5 cent July increase. Other expenses can include a phone share, tolls, and parking. Do not enter fuel here if you are using the mileage deduction. Fuel belongs on the DoorDash page, where gas is a cash cost.",
+        "Tax profit is net fares after platform fees, minus the mileage deduction, minus other expenses. The page estimates 2026 self-employment tax and federal income tax on that profit, and it can add a flat state rate. The headline is what remains after those fees, the mileage deduction’s tax effect, and estimated tax. Net per mile uses fares after platform fees divided by business miles.",
       ],
     },
     {
       heading: "A worked year",
       paragraphs: [
-        "The default year uses $42,000 of payouts, 8,000 business miles in the first half, and 9,000 in the second half. Cash vehicle costs are $7,500. Other expenses are $1,200. Hours are 1,400. The mileage deduction is 8,000 × $0.725 plus 9,000 × $0.76, which is $12,640. Tax profit is $42,000 − $12,640 − $1,200 = $28,160. Cash profit is $42,000 − $7,500 − $1,200 = $33,300. The tax estimate uses $28,160. The cash left after tax starts from $33,300. A driver can owe less tax than the deposits suggest and still have a modest hourly rate.",
-        "At 1,400 hours, $33,300 of cash profit is about $23.79 an hour before income tax. After the estimated tax, the hourly figure falls. A cheaper car can raise cash profit even if the mileage deduction stays the same. If the car is expensive to run, actual costs can exceed the mileage deduction.",
+        "The defaults use $28,000 of gross fares on the first app with a 25% platform fee, and $14,000 on the second app with a 20% fee. The first fee is $7,000. The second fee is $2,800. Net after both fees is $32,200. Miles are 8,000 in the first half and 9,000 in the second half. The January through June deduction is 8,000 × $0.725 = $5,800. The July through December deduction is 9,000 × $0.76 = $6,840. The combined deduction is $12,640. The July increase adds 9,000 × $0.035 = $315 compared with using 72.5 cents for the whole year.",
+        "Other expenses are $1,200. Tax profit is $32,200 − $12,640 − $1,200 = $18,360. Net after fees is about $1.89 per business mile before tax. After estimated tax, the hourly figure uses 1,400 hours. A higher fee on the busier app reduces net pay even if the miles stay the same. Moving miles into the second half raises the deduction without changing the fare.",
       ],
     },
     {
       heading: "Records the estimate depends on",
       paragraphs: [
-        "The IRS expects a mileage log with dates, miles, and business purpose if you use the standard rate. Choose the standard rate in the first business year if you want to keep using it later. This page does not decide which method you may use. It also skips depreciation schedules and QBI wage limits.",
-        "Platform tax forms may report gross payments that differ from deposits. Reconcile the annual summary before you file. Use the estimate to plan a tax set-aside and to see the hourly rate the work pays.",
+        "Keep a mileage log with dates, because the 2026 rate depends on when the miles were driven. Keep each app’s annual summary so gross fares and service fees can be checked separately. This page assumes you use the standard mileage rate for the tax estimate. It does not decide whether you may still use that rate.",
+        "Platform tax forms may report gross payments that differ from deposits. Reconcile those forms before you file. Use the estimate to compare apps and to plan a tax set-aside. Use the filed return for the actual bill.",
       ],
     },
   ],
@@ -88,12 +88,12 @@ export const rideshareGuide = {
       a: "The IRS set the business rate at 72.5 cents for January through June. It raised the rate to 76 cents starting July 1, 2026. Split miles by date.",
     },
     {
-      q: "Can I deduct gas and also use the mileage rate?",
-      a: "Generally no. The standard mileage rate already covers fuel and most other vehicle costs. Business parking and tolls can still be deductible separately.",
+      q: "Should I enter gross fares or the deposit?",
+      a: "Enter gross fares and the platform fee if the app shows both. If you only have the deposit after fees, enter that amount and set the fee to zero.",
     },
     {
-      q: "Why is cash profit higher than tax profit in the example?",
-      a: "The mileage deduction is larger than the cash vehicle costs entered. Taxable profit falls. The cash spent on the car is the smaller number.",
+      q: "Why is this page different from the DoorDash calculator?",
+      a: "This page compares apps, platform fees, and the July mileage-rate change. The DoorDash page starts from base pay, tips, gallons, and active dash hours.",
     },
     {
       q: "Do I owe self-employment tax on app income?",

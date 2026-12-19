@@ -1,5 +1,4 @@
 import { estimateFederalTax, roundCents, type FilingStatus } from "@/lib/tax-2026";
-import { mileageDeduction } from "@/lib/calculators/mileage";
 
 export type TokenModel = {
   id: string;
@@ -57,29 +56,31 @@ export function tokenCost(input: {
 export function etsyDigitalProfit(input: {
   price: number;
   salesTax: number;
-  salesPerMonth: number;
-  creationCost: number;
+  quantitySoldPerMonth: number;
+  hostingCostPerOrder: number;
   offsiteAdsRate: number;
   includeListingFee: boolean;
 }) {
   const price = Math.max(0, input.price);
   const salesTax = Math.max(0, input.salesTax);
+  const hostingCost = Math.max(0, input.hostingCostPerOrder);
   const listingFee = input.includeListingFee ? 0.2 : 0;
   const transactionFee = roundCents(price * 0.065);
   const processingFee = roundCents((price + salesTax) * 0.03 + 0.25);
   const offsiteAdsFee = roundCents(price * Math.max(0, input.offsiteAdsRate));
   const fees = roundCents(listingFee + transactionFee + processingFee + offsiteAdsFee);
-  const profit = roundCents(price - fees - Math.max(0, input.creationCost));
-  const sales = Math.max(0, input.salesPerMonth);
+  const profit = roundCents(price - fees - hostingCost);
+  const quantity = Math.max(0, input.quantitySoldPerMonth);
   return {
     listingFee,
     transactionFee,
     processingFee,
     offsiteAdsFee,
     fees,
+    hostingCost: roundCents(hostingCost),
     feeShare: price > 0 ? fees / price : null,
     profit,
-    monthlyProfit: roundCents(profit * sales),
+    monthlyProfit: roundCents(profit * quantity),
   };
 }
 
@@ -88,21 +89,24 @@ export function doordashNet(input: {
   basePay: number;
   tips: number;
   promotions: number;
-  milesH1: number;
-  milesH2: number;
-  mpg: number;
+  activeHours: number;
+  miles: number;
+  gallons: number;
   gasPrice: number;
+  deductionMethod: "fuel" | "mileage";
+  mileageRate: number;
   otherCosts: number;
-  onlineHours: number;
   stateRate: number;
 }) {
   const payouts = Math.max(0, input.basePay) + Math.max(0, input.tips) + Math.max(0, input.promotions);
-  const miles = Math.max(0, input.milesH1) + Math.max(0, input.milesH2);
-  const gallons = input.mpg > 0 ? miles / input.mpg : 0;
+  const gallons = Math.max(0, input.gallons);
   const gasCost = roundCents(gallons * Math.max(0, input.gasPrice));
-  const mileage = roundCents(mileageDeduction(input.milesH1, input.milesH2));
-  const cashProfit = roundCents(payouts - gasCost - Math.max(0, input.otherCosts));
-  const taxProfit = Math.max(0, roundCents(payouts - mileage - Math.max(0, input.otherCosts)));
+  const miles = Math.max(0, input.miles);
+  const mileage = roundCents(miles * Math.max(0, input.mileageRate));
+  const otherCosts = Math.max(0, input.otherCosts);
+  const vehicleDeduction = input.deductionMethod === "mileage" ? mileage : gasCost;
+  const cashProfit = roundCents(payouts - gasCost - otherCosts);
+  const taxProfit = Math.max(0, roundCents(payouts - vehicleDeduction - otherCosts));
   const tax = estimateFederalTax({
     filingStatus: input.filingStatus,
     netProfit: taxProfit,
@@ -111,18 +115,20 @@ export function doordashNet(input: {
     materiallyParticipates: true,
   });
   const afterTax = roundCents(cashProfit - tax.totalTax);
+  const hours = Math.max(0, input.activeHours);
   return {
     payouts: roundCents(payouts),
     gasCost,
     gallons: roundCents(gallons),
     mileage,
+    vehicleDeduction,
     cashProfit,
     taxProfit,
     seTax: roundCents(tax.se.seTax + tax.se.additionalMedicare),
     totalTax: tax.totalTax,
     quarterly: tax.quarterly,
     afterTax,
-    hourlyCash: input.onlineHours > 0 ? cashProfit / input.onlineHours : null,
-    hourlyAfterTax: input.onlineHours > 0 ? afterTax / input.onlineHours : null,
+    hourlyAfterFuel: hours > 0 ? cashProfit / hours : null,
+    hourlyAfterTax: hours > 0 ? afterTax / hours : null,
   };
 }

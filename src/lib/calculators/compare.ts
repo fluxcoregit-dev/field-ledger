@@ -1,5 +1,4 @@
 import { estimateFederalTax, ficaOnWages, roundCents, type FilingStatus } from "@/lib/tax-2026";
-import { mileageDeduction } from "@/lib/calculators/mileage";
 
 export function compareOffers(input: {
   filingStatus: FilingStatus;
@@ -45,25 +44,39 @@ export function compareOffers(input: {
   };
 }
 
+function feeRate(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(0.6, Math.max(0, value));
+}
+
 export function rideshareNet(input: {
   filingStatus: FilingStatus;
-  payouts: number;
+  appOneGross: number;
+  appOneFeeRate: number;
+  appTwoGross: number;
+  appTwoFeeRate: number;
   milesH1: number;
   milesH2: number;
-  cashVehicleCosts: number;
   otherExpenses: number;
   hours: number;
-  useStandardMileage: boolean;
   stateRate: number;
 }) {
-  const deduction = input.useStandardMileage
-    ? mileageDeduction(input.milesH1, input.milesH2)
-    : Math.max(0, input.cashVehicleCosts);
-  const cashCosts = input.useStandardMileage
-    ? Math.max(0, input.cashVehicleCosts)
-    : Math.max(0, input.cashVehicleCosts);
-  const taxProfit = Math.max(0, input.payouts - deduction - input.otherExpenses);
-  const cashProfit = roundCents(input.payouts - cashCosts - input.otherExpenses);
+  const appOneGross = Math.max(0, input.appOneGross);
+  const appTwoGross = Math.max(0, input.appTwoGross);
+  const appOneFee = roundCents(appOneGross * feeRate(input.appOneFeeRate));
+  const appTwoFee = roundCents(appTwoGross * feeRate(input.appTwoFeeRate));
+  const gross = roundCents(appOneGross + appTwoGross);
+  const platformFees = roundCents(appOneFee + appTwoFee);
+  const netAfterFees = roundCents(gross - platformFees);
+  const milesH1 = Math.max(0, input.milesH1);
+  const milesH2 = Math.max(0, input.milesH2);
+  const deductionH1 = roundCents(milesH1 * 0.725);
+  const deductionH2 = roundCents(milesH2 * 0.76);
+  const mileageDeductionTotal = roundCents(deductionH1 + deductionH2);
+  const julyIncrease = roundCents(milesH2 * 0.035);
+  const otherExpenses = Math.max(0, input.otherExpenses);
+  const taxProfit = Math.max(0, roundCents(netAfterFees - mileageDeductionTotal - otherExpenses));
+  const cashProfit = roundCents(netAfterFees - otherExpenses);
   const tax = estimateFederalTax({
     filingStatus: input.filingStatus,
     netProfit: taxProfit,
@@ -71,17 +84,26 @@ export function rideshareNet(input: {
     applyQbi: true,
     materiallyParticipates: true,
   });
-  const afterTaxCash = roundCents(cashProfit - tax.totalTax);
+  const afterTax = roundCents(cashProfit - tax.totalTax);
+  const miles = milesH1 + milesH2;
   return {
-    mileageDeduction: roundCents(deduction),
-    taxProfit: roundCents(taxProfit),
+    gross,
+    appOneFee,
+    appTwoFee,
+    platformFees,
+    netAfterFees,
+    deductionH1,
+    deductionH2,
+    mileageDeduction: mileageDeductionTotal,
+    julyIncrease,
+    taxProfit,
     cashProfit,
     seTax: roundCents(tax.se.seTax + tax.se.additionalMedicare),
     totalTax: tax.totalTax,
     quarterly: tax.quarterly,
-    afterTaxCash,
-    hourlyCash: input.hours > 0 ? cashProfit / input.hours : null,
-    hourlyAfterTax: input.hours > 0 ? afterTaxCash / input.hours : null,
+    afterTax,
+    netPerMile: miles > 0 ? netAfterFees / miles : null,
+    hourlyAfterTax: input.hours > 0 ? afterTax / input.hours : null,
   };
 }
 

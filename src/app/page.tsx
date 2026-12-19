@@ -22,9 +22,12 @@ export default function HomePage() {
                   <Link
                     key={item.slug}
                     href={`/calculators/${item.slug}`}
-                    className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary"
+                    className="relative rounded-2xl border border-border bg-card p-5 transition-colors hover:border-stone-400"
                   >
-                    <p className="text-xs font-medium tracking-wide text-primary uppercase">{item.audience}</p>
+                    <span aria-hidden="true" className="absolute top-4 right-4 text-lg leading-none text-muted-foreground">
+                      →
+                    </span>
+                    <p className="pr-8 text-xs font-medium tracking-wide text-primary uppercase">{item.audience}</p>
                     <h3 className="mt-2 font-heading text-2xl">{item.title}</h3>
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
                   </Link>

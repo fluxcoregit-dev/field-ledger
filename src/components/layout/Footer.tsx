@@ -1,38 +1,63 @@
 import Link from "next/link";
-import { calculators } from "@/config/calculators";
+
+const taxAndWork = [
+  { href: "/calculators/freelance-self-employment-tax", label: "Freelance SE tax" },
+  { href: "/calculators/1099-vs-w2", label: "1099 vs W-2" },
+  { href: "/calculators/s-corp-salary-savings", label: "S corp salary" },
+  { href: "/calculators/freelance-hourly-rate", label: "Freelance rate" },
+  { href: "/calculators/rideshare-doordash-net-pay", label: "Driver net pay" },
+  { href: "/calculators/doordash-driver-net", label: "DoorDash net pay" },
+];
+
+const businessAndFees = [
+  { href: "/calculators/etsy-seller-profit", label: "Etsy profit" },
+  { href: "/calculators/etsy-digital-product-fees", label: "Etsy digital fees" },
+  { href: "/calculators/app-store-net-revenue", label: "App Store net" },
+  { href: "/calculators/stripe-vs-paypal-fees", label: "Stripe vs PayPal" },
+  { href: "/calculators/saas-churn-mrr", label: "SaaS churn & MRR" },
+  { href: "/calculators/airbnb-roi", label: "Airbnb ROI" },
+  { href: "/calculators/openai-vs-claude-api-cost", label: "OpenAI vs Claude cost" },
+];
+
+const companyAndLegal = [
+  { href: "/about", label: "About" },
+  { href: "/methodology", label: "Methodology" },
+  { href: "/contact", label: "Contact" },
+  { href: "/privacy-policy", label: "Privacy policy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/disclaimer", label: "Disclaimer" },
+];
+
+function FooterColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+  return (
+    <div>
+      <p className="text-sm font-medium text-foreground">{title}</p>
+      <ul className="mt-3 grid gap-2 text-sm">
+        {links.map((item) => (
+          <li key={item.href}>
+            <Link href={item.href} className="hover:text-primary">
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-border bg-card">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="font-heading text-lg text-primary">FieldLedger</p>
-          <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-            US calculators for freelance tax, contract offers, driver pay, marketplace fees, SaaS retention, and short-term rentals. Estimates only. Not tax, legal, or investment advice.
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            FieldLedger publishes US calculators for freelance tax, contract offers, driver pay, and marketplace fees. Every result is an estimate for planning, not tax, legal, or investment advice.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-2 text-sm">
-          {calculators.map((item) => (
-            <Link key={item.slug} href={`/calculators/${item.slug}`} className="hover:text-primary">
-              {item.shortTitle}
-            </Link>
-          ))}
-          <Link href="/about" className="hover:text-primary">
-            About
-          </Link>
-          <Link href="/contact" className="hover:text-primary">
-            Contact
-          </Link>
-          <Link href="/privacy-policy" className="hover:text-primary">
-            Privacy policy
-          </Link>
-          <Link href="/terms" className="hover:text-primary">
-            Terms
-          </Link>
-          <Link href="/disclaimer" className="hover:text-primary">
-            Disclaimer
-          </Link>
-        </div>
+        <FooterColumn title="Tax & Work" links={taxAndWork} />
+        <FooterColumn title="Business & Fees" links={businessAndFees} />
+        <FooterColumn title="Company & Legal" links={companyAndLegal} />
       </div>
     </footer>
   );

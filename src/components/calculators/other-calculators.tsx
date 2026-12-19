@@ -98,64 +98,64 @@ export function OfferCalculator() {
 
 export function RideshareCalculator() {
   const [status, setStatus] = useState<FilingStatus>("single");
-  const [payouts, setPayouts] = useState("42000");
+  const [appOneGross, setAppOneGross] = useState("28000");
+  const [appOneFee, setAppOneFee] = useState("25");
+  const [appTwoGross, setAppTwoGross] = useState("14000");
+  const [appTwoFee, setAppTwoFee] = useState("20");
   const [h1, setH1] = useState("8000");
   const [h2, setH2] = useState("9000");
-  const [cash, setCash] = useState("7500");
   const [other, setOther] = useState("1200");
   const [hours, setHours] = useState("1400");
-  const [method, setMethod] = useState("standard");
   const [stateRate, setStateRate] = useState("4");
   const result = useMemo(
     () =>
       rideshareNet({
         filingStatus: status,
-        payouts: parseAmount(payouts),
+        appOneGross: parseAmount(appOneGross),
+        appOneFeeRate: parseAmount(appOneFee) / 100,
+        appTwoGross: parseAmount(appTwoGross),
+        appTwoFeeRate: parseAmount(appTwoFee) / 100,
         milesH1: parseAmount(h1),
         milesH2: parseAmount(h2),
-        cashVehicleCosts: parseAmount(cash),
         otherExpenses: parseAmount(other),
         hours: parseAmount(hours),
-        useStandardMileage: method === "standard",
         stateRate: parseAmount(stateRate) / 100,
       }),
-    [status, payouts, h1, h2, cash, other, hours, method, stateRate],
+    [status, appOneGross, appOneFee, appTwoGross, appTwoFee, h1, h2, other, hours, stateRate],
   );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
-        <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
-        <NumberField id="payouts" label="App payouts for the year" prefix="$" value={payouts} onChange={setPayouts} />
+        <div className="sm:col-span-2">
+          <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
+        </div>
+        <NumberField id="app-one-gross" label="App 1 gross fares" prefix="$" value={appOneGross} onChange={setAppOneGross} hint="Customer fares and tips before the platform fee." />
+        <NumberField id="app-one-fee" label="App 1 platform service fee" suffix="%" value={appOneFee} onChange={setAppOneFee} />
+        <NumberField id="app-two-gross" label="App 2 gross fares" prefix="$" value={appTwoGross} onChange={setAppTwoGross} hint="Leave 0 if you drove for only one app." />
+        <NumberField id="app-two-fee" label="App 2 platform service fee" suffix="%" value={appTwoFee} onChange={setAppTwoFee} />
         <NumberField id="h1" label="Business miles, Jan–Jun" value={h1} onChange={setH1} hint="2026 rate: 72.5 cents." />
         <NumberField id="h2" label="Business miles, Jul–Dec" value={h2} onChange={setH2} hint="2026 rate: 76 cents." />
-        <NumberField id="cash" label="Actual cash vehicle costs" prefix="$" value={cash} onChange={setCash} hint="Fuel, insurance, repairs, and payments. Used for cash profit even if you deduct mileage." />
-        <NumberField id="ride-other" label="Other business expenses" prefix="$" value={other} onChange={setOther} />
+        <NumberField id="ride-other" label="Other business expenses" prefix="$" value={other} onChange={setOther} hint="Phone share, tolls, and parking. Not fuel." />
         <NumberField id="hours" label="Hours worked" value={hours} onChange={setHours} />
-        <SelectField
-          id="method"
-          label="Vehicle deduction"
-          value={method}
-          onChange={setMethod}
-          options={[
-            { value: "standard", label: "Standard mileage" },
-            { value: "actual", label: "Actual cash vehicle costs" },
-          ]}
-        />
         <NumberField id="ride-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Cash left after estimated tax</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.afterTaxCash)}</p>
+        <p className="text-sm text-muted-foreground">Net after platform fees, mileage, and estimated tax</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.afterTax)}</p>
         <div className="mt-4">
-          <ResultRow label="Mileage or vehicle deduction" value={moneyExact(result.mileageDeduction)} />
+          <ResultRow label="Gross fares, both apps" value={money(result.gross)} />
+          <ResultRow label="App 1 platform fee" value={moneyExact(result.appOneFee)} />
+          <ResultRow label="App 2 platform fee" value={moneyExact(result.appTwoFee)} />
+          <ResultRow label="Net after platform fees" value={money(result.netAfterFees)} />
+          <ResultRow label="Jan–Jun mileage deduction, 72.5¢" value={moneyExact(result.deductionH1)} />
+          <ResultRow label="Jul–Dec mileage deduction, 76¢" value={moneyExact(result.deductionH2)} />
+          <ResultRow label="Extra deduction from the July rate" value={moneyExact(result.julyIncrease)} />
+          <ResultRow label="Net after fees per business mile" value={moneyExact(result.netPerMile ?? 0)} />
           <ResultRow label="Profit used for tax" value={money(result.taxProfit)} />
-          <ResultRow label="Cash profit before income tax" value={money(result.cashProfit)} />
           <ResultRow label="Self-employment tax" value={moneyExact(result.seTax)} />
           <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} />
-          <ResultRow label="Quarterly set-aside" value={moneyExact(result.quarterly)} />
-          <ResultRow label="Cash per hour before tax" value={moneyExact(result.hourlyCash ?? 0)} />
-          <ResultRow label="Cash per hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
+          <ResultRow label="Net per hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
         </div>
       </aside>
     </div>

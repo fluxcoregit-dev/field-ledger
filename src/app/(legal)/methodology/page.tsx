@@ -34,7 +34,7 @@ export default function MethodologyPage() {
       </p>
       <h2>DoorDash, digital Etsy, and API tokens</h2>
       <p>
-        The DoorDash page treats gas as a cash cost from miles, MPG, and gas price, and uses the 2026 mileage rates only for the tax estimate. The digital Etsy page uses the same US fees as a physical order, with no shipping charge. The token calculator uses standard API list prices checked on 19 December 2026: OpenAI GPT-6 Luna, Terra, Sol, and Astra from OpenAI’s pricing page, and Claude Haiku 5.5, Sonnet 5.5, and Opus 5.5 from Anthropic’s published rates. Long-context tiers apply above 272,000 input tokens for those OpenAI models and above 100,000 input tokens for Haiku 5.5.
+        The rideshare page subtracts each app’s platform service fee from gross fares, then applies 72.5 cents to January–June miles and 76 cents to July–December miles. The DoorDash page treats gallons times the gas price as the fuel cost, and lets the tax estimate use either that fuel cost or the IRS mileage rate. Hourly pay uses active dash hours. The digital Etsy page uses the same US fees as a physical order, with no shipping charge, and multiplies order profit by quantity sold per month after a hosting cost. The token calculator uses standard API list prices checked on 19 December 2026: OpenAI GPT-6 Luna, Terra, Sol, and Astra from OpenAI’s pricing page, and Claude Haiku 5.5, Sonnet 5.5, and Opus 5.5 from Anthropic’s published rates. Long-context tiers apply above 272,000 input tokens for those OpenAI models and above 100,000 input tokens for Haiku 5.5.
       </p>
     </div>
   );

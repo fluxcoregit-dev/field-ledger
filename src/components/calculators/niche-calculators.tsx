@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
 import { doordashNet, etsyDigitalProfit, TOKEN_MODELS, tokenCost } from "@/lib/calculators/niche";
-import { money, moneyExact, num, pct } from "@/lib/format";
+import { money, moneyExact, pct } from "@/lib/format";
 import type { FilingStatus } from "@/lib/tax-2026";
 
 const statuses = [
@@ -67,8 +67,8 @@ export function TokenCalculator() {
 export function EtsyDigitalCalculator() {
   const [price, setPrice] = useState("8");
   const [tax, setTax] = useState("0.64");
-  const [sales, setSales] = useState("120");
-  const [creation, setCreation] = useState("0.40");
+  const [quantity, setQuantity] = useState("120");
+  const [hosting, setHosting] = useState("0.15");
   const [ads, setAds] = useState("0");
   const [listing, setListing] = useState("yes");
   const result = useMemo(
@@ -76,12 +76,12 @@ export function EtsyDigitalCalculator() {
       etsyDigitalProfit({
         price: parseAmount(price),
         salesTax: parseAmount(tax),
-        salesPerMonth: parseAmount(sales),
-        creationCost: parseAmount(creation),
+        quantitySoldPerMonth: parseAmount(quantity),
+        hostingCostPerOrder: parseAmount(hosting),
         offsiteAdsRate: parseAmount(ads) / 100,
         includeListingFee: listing === "yes",
       }),
-    [price, tax, sales, creation, ads, listing],
+    [price, tax, quantity, hosting, ads, listing],
   );
 
   return (
@@ -89,8 +89,8 @@ export function EtsyDigitalCalculator() {
       <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="digital-price" label="Download price" prefix="$" value={price} onChange={setPrice} slider={{ min: 1, max: 40, step: 0.5 }} />
         <NumberField id="digital-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="Processing includes sales tax. The 6.5% transaction fee does not, for a US seller." />
-        <NumberField id="digital-sales" label="Sales per month" value={sales} onChange={setSales} slider={{ min: 10, max: 500, step: 5 }} />
-        <NumberField id="digital-cost" label="Cost allocated to one sale" prefix="$" value={creation} onChange={setCreation} hint="Design time, fonts, or software, divided across expected sales. Use 0 if you only want fee math." />
+        <NumberField id="digital-quantity" label="Quantity sold per month" value={quantity} onChange={setQuantity} slider={{ min: 10, max: 500, step: 5 }} />
+        <NumberField id="digital-hosting" label="Digital file/software hosting cost per order" prefix="$" value={hosting} onChange={setHosting} hint="Storage, delivery software, or a file host, divided by orders. Leave 0 if the file costs nothing to deliver." />
         <NumberField id="digital-ads" label="Offsite Ads rate, if attributed" suffix="%" value={ads} onChange={setAds} slider={{ min: 0, max: 15, step: 1 }} />
         <SelectField
           id="digital-listing"
@@ -104,15 +104,16 @@ export function EtsyDigitalCalculator() {
         />
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Profit on one download</p>
-        <p className={`font-heading text-4xl font-bold ${result.profit < 0 ? "text-destructive" : "text-emerald-700"}`}>{moneyExact(result.profit)}</p>
+        <p className="text-sm text-muted-foreground">Monthly passive net profit</p>
+        <p className={`font-heading text-4xl font-bold ${result.monthlyProfit < 0 ? "text-destructive" : "text-emerald-700"}`}>{money(result.monthlyProfit)}</p>
         <div className="mt-4">
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
           <ResultRow label="Transaction fee, 6.5%" value={moneyExact(result.transactionFee)} />
           <ResultRow label="Payment processing" value={moneyExact(result.processingFee)} />
           <ResultRow label="Offsite Ads" value={moneyExact(result.offsiteAdsFee)} />
-          <ResultRow label="Fees as a share of price" value={pct(result.feeShare ?? 0)} />
-          <ResultRow label="Monthly profit at this volume" value={money(result.monthlyProfit)} emphasize />
+          <ResultRow label="Hosting cost per order" value={moneyExact(result.hostingCost)} />
+          <ResultRow label="Net profit on one download" value={moneyExact(result.profit)} />
+          <ResultRow label="Fees as a share of price" value={pct(result.feeShare ?? 0)} emphasize />
         </div>
       </aside>
     </div>
@@ -124,13 +125,15 @@ export function DoorDashCalculator() {
   const [base, setBase] = useState("18000");
   const [tips, setTips] = useState("14000");
   const [promo, setPromo] = useState("2200");
-  const [h1, setH1] = useState("7000");
-  const [h2, setH2] = useState("8000");
-  const [mpg, setMpg] = useState("28");
-  const [gas, setGas] = useState("3.40");
-  const [other, setOther] = useState("600");
   const [hours, setHours] = useState("1200");
+  const [miles, setMiles] = useState("15000");
+  const [gallons, setGallons] = useState("536");
+  const [gas, setGas] = useState("3.40");
+  const [method, setMethod] = useState("fuel");
+  const [period, setPeriod] = useState("h2");
+  const [other, setOther] = useState("600");
   const [stateRate, setStateRate] = useState("4");
+  const mileageRate = period === "h1" ? 0.725 : 0.76;
   const result = useMemo(
     () =>
       doordashNet({
@@ -138,15 +141,16 @@ export function DoorDashCalculator() {
         basePay: parseAmount(base),
         tips: parseAmount(tips),
         promotions: parseAmount(promo),
-        milesH1: parseAmount(h1),
-        milesH2: parseAmount(h2),
-        mpg: parseAmount(mpg),
+        activeHours: parseAmount(hours),
+        miles: parseAmount(miles),
+        gallons: parseAmount(gallons),
         gasPrice: parseAmount(gas),
+        deductionMethod: method === "mileage" ? "mileage" : "fuel",
+        mileageRate,
         otherCosts: parseAmount(other),
-        onlineHours: parseAmount(hours),
         stateRate: parseAmount(stateRate) / 100,
       }),
-    [status, base, tips, promo, h1, h2, mpg, gas, other, hours, stateRate],
+    [status, base, tips, promo, hours, miles, gallons, gas, method, mileageRate, other, stateRate],
   );
 
   return (
@@ -154,30 +158,50 @@ export function DoorDashCalculator() {
       <form className="grid content-start gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="dash-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="base" label="Base pay" prefix="$" value={base} onChange={setBase} />
-        <NumberField id="tips" label="Tips" prefix="$" value={tips} onChange={setTips} />
+        <NumberField id="tips" label="Customer tips" prefix="$" value={tips} onChange={setTips} />
         <NumberField id="promo" label="Peak pay and promotions" prefix="$" value={promo} onChange={setPromo} />
-        <NumberField id="dash-h1" label="Miles, January–June" value={h1} onChange={setH1} hint="2026 mileage rate: 72.5 cents." />
-        <NumberField id="dash-h2" label="Miles, July–December" value={h2} onChange={setH2} hint="2026 mileage rate: 76 cents." />
-        <NumberField id="mpg" label="Miles per gallon" value={mpg} onChange={setMpg} slider={{ min: 12, max: 50, step: 1 }} />
+        <NumberField id="dash-hours" label="Active dash hours" value={hours} onChange={setHours} hint="Hours on an active dash, including waits between orders." />
+        <NumberField id="dash-miles" label="Delivery miles" value={miles} onChange={setMiles} hint="Used when the tax estimate follows the IRS mileage rate." />
+        <NumberField id="gallons" label="Gallons of gas" value={gallons} onChange={setGallons} />
         <NumberField id="gas" label="Gas price per gallon" prefix="$" value={gas} onChange={setGas} slider={{ min: 2, max: 6, step: 0.05 }} />
-        <NumberField id="dash-other" label="Other cash costs" prefix="$" value={other} onChange={setOther} hint="Phone share, bags, parking, and tolls." />
-        <NumberField id="dash-hours" label="Online hours" value={hours} onChange={setHours} />
+        <SelectField
+          id="dash-method"
+          label="Vehicle cost for tax"
+          value={method}
+          onChange={setMethod}
+          options={[
+            { value: "fuel", label: "Gallons and gas price" },
+            { value: "mileage", label: "IRS standard mileage deduction" },
+          ]}
+        />
+        {method === "mileage" ? (
+          <SelectField
+            id="dash-period"
+            label="IRS mileage rate"
+            value={period}
+            onChange={setPeriod}
+            options={[
+              { value: "h1", label: "January–June 2026, 72.5 cents" },
+              { value: "h2", label: "July–December 2026, 76 cents" },
+            ]}
+          />
+        ) : null}
+        <NumberField id="dash-other" label="Other cash costs" prefix="$" value={other} onChange={setOther} hint="Hot bags, phone share, parking, and tolls." />
         <NumberField id="dash-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} slider={{ min: 0, max: 13, step: 0.5 }} />
       </form>
       <aside className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <p className="text-sm text-muted-foreground">Cash left after gas, other costs, and estimated tax</p>
-        <p className="font-heading text-4xl font-bold text-emerald-700">{money(result.afterTax)}</p>
+        <p className="text-sm text-muted-foreground">Effective hourly wage after fuel and self-employment tax</p>
+        <p className="font-heading text-4xl font-bold text-emerald-700">{moneyExact(result.hourlyAfterTax ?? 0)}</p>
         <div className="mt-4">
           <ResultRow label="Total DoorDash pay" value={money(result.payouts)} />
-          <ResultRow label="Gallons used" value={num(result.gallons, 1)} />
-          <ResultRow label="Gas cost" value={moneyExact(result.gasCost)} />
-          <ResultRow label="Cash profit after gas and other costs" value={money(result.cashProfit)} />
-          <ResultRow label="Mileage deduction for tax" value={moneyExact(result.mileage)} />
+          <ResultRow label="Fuel cost" value={moneyExact(result.gasCost)} />
+          <ResultRow label="Cash left after fuel and other costs" value={money(result.cashProfit)} />
+          <ResultRow label="Vehicle amount used for tax" value={moneyExact(result.vehicleDeduction)} />
           <ResultRow label="Profit used for tax" value={money(result.taxProfit)} />
           <ResultRow label="Self-employment tax" value={moneyExact(result.seTax)} />
           <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} />
-          <ResultRow label="Quarterly set-aside" value={moneyExact(result.quarterly)} />
-          <ResultRow label="Cash per online hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
+          <ResultRow label="Hourly cash after fuel" value={moneyExact(result.hourlyAfterFuel ?? 0)} />
+          <ResultRow label="Hourly wage after fuel and tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
         </div>
       </aside>
     </div>

@@ -147,20 +147,26 @@ describe("other niche calculators", () => {
     );
   });
 
-  it("estimates rideshare cash and tax profit separately", () => {
+  it("compares two apps and splits the 2026 mileage rates", () => {
     const result = rideshareNet({
       filingStatus: "single",
-      payouts: 42_000,
+      appOneGross: 28_000,
+      appOneFeeRate: 0.25,
+      appTwoGross: 14_000,
+      appTwoFeeRate: 0.2,
       milesH1: 8_000,
       milesH2: 9_000,
-      cashVehicleCosts: 7_500,
       otherExpenses: 1_200,
       hours: 1_400,
-      useStandardMileage: true,
       stateRate: 0.04,
     });
-    assert.ok(result.mileageDeduction > 12_000);
-    assert.ok(result.hourlyCash !== null);
+    assert.equal(result.appOneFee, 7_000);
+    assert.equal(result.appTwoFee, 2_800);
+    assert.equal(result.netAfterFees, 32_200);
+    assert.equal(result.deductionH1, 5_800);
+    assert.equal(result.deductionH2, 6_840);
+    assert.equal(result.julyIncrease, 315);
+    assert.ok(result.hourlyAfterTax !== null);
   });
 
   it("backs into a freelance hourly rate", () => {
@@ -179,8 +185,8 @@ describe("other niche calculators", () => {
     const digital = etsyDigitalProfit({
       price: 8,
       salesTax: 0.64,
-      salesPerMonth: 120,
-      creationCost: 0.4,
+      quantitySoldPerMonth: 120,
+      hostingCostPerOrder: 0.4,
       offsiteAdsRate: 0,
       includeListingFee: true,
     });
@@ -204,23 +210,40 @@ describe("other niche calculators", () => {
     assert.ok(Math.abs(sol.perRequest - 0.007) < 0.0000001);
   });
 
-  it("separates DoorDash gas cost from the mileage deduction", () => {
-    const result = doordashNet({
+  it("prices DoorDash fuel separately from the IRS mileage deduction", () => {
+    const fuel = doordashNet({
       filingStatus: "single",
       basePay: 18_000,
       tips: 14_000,
       promotions: 2_200,
-      milesH1: 7_000,
-      milesH2: 8_000,
-      mpg: 28,
+      activeHours: 1_200,
+      miles: 15_000,
+      gallons: 536,
       gasPrice: 3.4,
+      deductionMethod: "fuel",
+      mileageRate: 0.76,
       otherCosts: 600,
-      onlineHours: 1_200,
       stateRate: 0.04,
     });
-    assert.equal(result.mileage, 11_155);
-    assert.ok(result.gasCost > 1_800 && result.gasCost < 1_850);
-    assert.ok(result.cashProfit > result.taxProfit);
+    const mileage = doordashNet({
+      filingStatus: "single",
+      basePay: 18_000,
+      tips: 14_000,
+      promotions: 2_200,
+      activeHours: 1_200,
+      miles: 15_000,
+      gallons: 536,
+      gasPrice: 3.4,
+      deductionMethod: "mileage",
+      mileageRate: 0.76,
+      otherCosts: 600,
+      stateRate: 0.04,
+    });
+    assert.equal(fuel.gasCost, 1_822.4);
+    assert.equal(fuel.vehicleDeduction, fuel.gasCost);
+    assert.equal(mileage.mileage, 11_400);
+    assert.ok(mileage.taxProfit < fuel.taxProfit);
+    assert.ok(fuel.hourlyAfterTax !== null);
   });
 
   it("compares sole-prop SE tax with S-corp payroll tax", () => {

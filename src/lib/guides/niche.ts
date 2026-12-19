@@ -11,14 +11,14 @@ export const etsyDigitalGuide = {
       heading: "Step by step",
       paragraphs: [
         "Enter the download price. Use the slider to see how the fee share changes as the price moves. Enter sales tax if the buyer’s total includes it. Etsy collects and remits sales tax in many states. That tax is not income. US payment processing is charged on the order total including tax. A taxed $8 sale costs slightly more to process than an untaxed one.",
-        "Enter sales per month if you want a monthly profit. Enter a cost allocated to one sale if the file was not free to make. A font license or an hour of design time can be divided by expected sales. Leave that cost at zero if you only want the fee math. Count the $0.20 listing fee when a multi-quantity listing renews after a sale.",
-        "The result shows each fee, the fee share of the price, profit on one sale, and monthly profit. Move the price slider and watch the percentage. Fixed fees make low prices expensive. Raising a $4 file to $6 can improve the margin more than cutting a cost you do not have.",
+        "Enter quantity sold per month. Enter the digital file or software hosting cost for one order, such as storage or a delivery tool divided by the orders it serves. Leave that cost at zero if the file costs nothing to deliver. Count the $0.20 listing fee when a multi-quantity listing renews after a sale. This page has no shipping label, no shipping charged to the buyer, and no packaging cost. Those belong on the physical Etsy order page.",
+        "The headline is monthly passive net profit: profit on one download times quantity sold. The card also shows each fee, hosting cost, and the fee share of the price. Move the price slider and watch the percentage. Fixed fees make low prices expensive. Raising a $4 file to $6 can improve the margin more than cutting a hosting cost you barely pay.",
       ],
     },
     {
       heading: "A worked $8 download",
       paragraphs: [
-        "Take an $8 printable with $0.64 of sales tax and no Offsite Ad. Add a $0.20 listing renewal and $0.40 of allocated cost. The transaction fee is 6.5% of $8, or $0.52. Processing is 3% of $8.64 plus $0.25, or $0.51. Fees total $1.23. That is about 15% of the $8 price before the allocated cost. Profit on the sale is $8.00 − $1.23 − $0.40 = $6.37. At 120 sales a month, monthly profit is about $764, before income tax.",
+        "Take an $8 printable with $0.64 of sales tax and no Offsite Ad. Add a $0.20 listing renewal and $0.15 of hosting cost per order. The transaction fee is 6.5% of $8, or $0.52. Processing is 3% of $8.64 plus $0.25, or $0.51. Fees total $1.23. Profit on the sale is $8.00 − $1.23 − $0.15 = $6.62. At 120 downloads a month, monthly passive net profit is about $794, before income tax.",
         "Now drop the price to $3 and keep the same fixed fees. The transaction fee falls. The $0.20 listing fee and the $0.25 processing fee do not. Fees can consume a third or more of a very cheap download. An Offsite Ad at 15% can take another $0.45. A shop built on $3 files needs volume, a higher price, or both.",
       ],
     },
@@ -56,22 +56,22 @@ export const doordashGuide = {
       heading: "DoorDash pay, gas, and tax are three different numbers",
       paragraphs: [
         "A DoorDash statement can show base pay, tips, and promotions, and still say little about the week after the car. Gas is a cash cost. The IRS standard mileage rate is a tax deduction. Self-employment tax is a third calculation. It applies to profit after the deduction, not to the deposit. Mixing those three is how a busy week still leaves a tax bill in April.",
-        "This page is for a US DoorDash driver. Enter base pay, tips, and promotions separately. Enter miles in two buckets. The 2026 business mileage rate is 72.5 cents from January 1 through June 30. It is 76 cents from July 1 through December 31. Enter miles per gallon and the gas price you paid. The page then shows gas cost, cash profit, the mileage deduction, estimated tax, and hourly cash.",
+        "This page is for a US DoorDash driver. Enter base pay, customer tips, and peak pay. Enter active dash hours, delivery miles, gallons of gas, and the gas price. Choose whether the tax estimate uses gallons times the gas price, or the IRS standard mileage deduction. The headline is the effective hourly wage after fuel and self-employment tax. Use the rideshare page when you need to compare two apps, platform fees, and the July mileage-rate split.",
       ],
     },
     {
       heading: "Step by step",
       paragraphs: [
-        "Add base pay, tips, and promotions for the period you are measuring. Miles, gas, hours, and pay should cover the same period. Split miles by date. Miles before July 1 use the lower 2026 rate. Miles on or after July 1 use 76 cents. Include the miles your log supports as delivery miles.",
-        "Enter miles per gallon and the gas price per gallon. Gas cost equals miles divided by MPG, times the price. Use the sliders to test a worse MPG or a higher gas price. Other cash costs can include a phone share, bags, parking, and tolls. Online hours should include waiting time if that is how you judge the shift.",
-        "Cash profit is total pay minus gas and other cash costs. Tax profit is total pay minus the mileage deduction and other costs. The mileage rate already stands in for gas, insurance, repairs, and depreciation. The tax side does not subtract gas a second time. The page estimates 2026 self-employment tax and federal income tax on that tax profit. It can add a flat state rate. It then subtracts the tax from cash profit. Quarterly set-aside is the estimated tax divided by four.",
+        "Add base pay, customer tips, and peak pay for the period you are measuring. Active dash hours, miles, gallons, and pay should cover the same period. Active hours include waits between orders if that is how you judge the shift.",
+        "Fuel cost is gallons times the gas price. That cash cost always reduces the hourly wage. For tax, choose gallons and gas price, or choose the IRS standard mileage deduction. If you choose mileage, pick the 2026 rate for the period: 72.5 cents through June 30, or 76 cents from July 1. Other cash costs can include hot bags, a phone share, parking, and tolls.",
+        "Cash left after fuel is total pay minus fuel and other cash costs. If the tax method is fuel, tax profit uses that same fuel cost. If the tax method is mileage, tax profit uses miles times the IRS rate, and fuel is not subtracted again for tax. The page estimates 2026 self-employment tax and federal income tax, then divides cash after fuel, other costs, and estimated tax by active dash hours.",
       ],
     },
     {
       heading: "A worked year",
       paragraphs: [
-        "The default year uses $18,000 of base pay, $14,000 of tips, and $2,200 of promotions, for $34,200 of pay. Miles are 7,000 in the first half and 8,000 in the second half. The mileage deduction is 7,000 × $0.725 plus 8,000 × $0.76, which is $11,155. At 28 miles per gallon and $3.40 a gallon, 15,000 miles use about 536 gallons and about $1,821 of gas. Other costs are $600. Cash profit is $34,200 − $1,821 − $600 = $31,779. Tax profit is $34,200 − $11,155 − $600 = $22,445.",
-        "The tax estimate uses $22,445. That is lower than cash profit because the mileage deduction exceeds the gas bill. That is normal. The deduction reduces taxable profit. It does not refund the gas. At 1,200 online hours, cash profit before tax is about $26.48 an hour. After the estimated tax, the hourly figure falls. If gas rises to $4.50 or the car gets 20 miles per gallon, cash profit falls. The mileage deduction stays the same. A gas spike hurts cash immediately. The tax deduction follows the IRS rate, not the pump price.",
+        "The default year uses $18,000 of base pay, $14,000 of customer tips, and $2,200 of promotions, for $34,200 of pay. The driver bought 536 gallons at $3.40, so fuel cost is $1,822.40. Other costs are $600. Cash left after fuel is $34,200 − $1,822.40 − $600 = $31,777.60. With the fuel method, tax profit uses that same fuel cost. With the IRS method, 15,000 miles at 76 cents produce an $11,400 deduction, and tax profit is $34,200 − $11,400 − $600 = $22,200.",
+        "The hourly wage divides cash after fuel, other costs, and estimated tax by 1,200 active dash hours. Switching from fuel to the mileage deduction can lower the tax and raise the hourly wage after tax. It does not put the gas money back. If the gas price rises, fuel cost rises and the hourly wage falls. The mileage deduction follows the IRS rate, not the pump price.",
       ],
     },
     {
@@ -92,8 +92,8 @@ export const doordashGuide = {
       a: "The IRS business rate was 72.5 cents through June 30, 2026, and 76 cents from July 1, 2026. Split miles by date.",
     },
     {
-      q: "Should online hours or active hours go in the hourly figure?",
-      a: "Use online hours if you want the rate for the time you were available. Active hours ignore waiting and make the job look better than the shift.",
+      q: "Should active dash hours include waiting between orders?",
+      a: "Yes, if you were on an active dash. Leaving waits out makes the hourly wage look better than the shift.",
     },
     {
       q: "Does DoorDash withhold self-employment tax?",
