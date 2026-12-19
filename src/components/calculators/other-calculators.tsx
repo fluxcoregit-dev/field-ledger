@@ -76,14 +76,14 @@ export function OfferCalculator() {
         <NumberField id="offer-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
       <ResultPanel positive={contractorAhead} badge="Net Advantage">
-        <p data-result-kicker="" className={`text-sm ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
+        <p data-result-kicker="" className={`font-sans text-sm font-semibold leading-[1.4] ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
           {contractorAhead
             ? `1099 take-home minus W-2 package: +${money(gap)}`
             : w2Ahead
               ? `W-2 package beats 1099 by ${money(-gap)}`
               : "1099 take-home and W-2 package match"}
         </p>
-        <p data-result-hero="" className={`text-4xl font-semibold ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-foreground"}`}>
+        <p data-result-hero="" className={`font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums md:text-4xl ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-foreground"}`}>
           <AnimatedCurrency value={contractorAhead ? gap : w2Ahead ? -gap : 0} prefix={contractorAhead ? "+" : ""} />
         </p>
         <BreakdownBar net={contractorTakeHome} taxes={contractorIncomeTax} fees={contractorSeTax + expensesAmount} />
@@ -157,8 +157,8 @@ export function RideshareCalculator() {
         <NumberField id="ride-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
       </form>
       <ResultPanel positive={result.afterTax > 0} badge="Profitable">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Net after platform fees, mileage, and estimated tax</p>
-        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Net after platform fees, mileage, and estimated tax</p>
+        <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.afterTax} />
         </p>
         <BreakdownBar net={result.afterTax} taxes={result.totalTax + parseAmount(other)} fees={result.platformFees} />
@@ -223,8 +223,8 @@ export function RateCalculator() {
         <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} slider={{ min: 20, max: 90, step: 1 }} />
       </form>
       <ResultPanel>
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Hourly rate to charge</p>
-        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Hourly rate to charge</p>
+        <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.hourly ?? 0} digits={2} />
         </p>
         <BreakdownBar net={parseAmount(goal)} taxes={Math.max(0, result.grossNeeded - parseAmount(goal) - parseAmount(expenses))} fees={parseAmount(expenses)} />
@@ -272,8 +272,8 @@ export function ScorpCalculator() {
         <NumberField id="scorp-cost" label="Extra payroll and filing cost" prefix="$" value={cost} onChange={setCost} />
       </form>
       <ResultPanel positive={result.estimatedSavings > 0} badge="Net Advantage">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Estimated payroll-tax difference</p>
-        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Estimated payroll-tax difference</p>
+        <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.estimatedSavings} />
         </p>
         <BreakdownBar net={result.distribution} taxes={result.payrollTax} fees={parseAmount(cost)} netLabel="Profit left" taxLabel="Payroll tax" feeLabel="Filing cost" />
@@ -332,8 +332,8 @@ export function EtsyCalculator() {
         />
       </form>
       <ResultPanel positive={result.profit > 0} badge="Profitable">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Profit on this order</p>
-        <p data-result-hero="" className={`text-4xl font-semibold ${result.profit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Profit on this order</p>
+        <p data-result-hero="" className={`font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums md:text-4xl ${result.profit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
           <AnimatedCurrency value={result.profit} digits={2} />
         </p>
         <BreakdownBar net={result.profit} taxes={parseAmount(cogs) + parseAmount(shipCost)} fees={result.totalFees} taxLabel="Goods and shipping" feeLabel="Etsy fees" />

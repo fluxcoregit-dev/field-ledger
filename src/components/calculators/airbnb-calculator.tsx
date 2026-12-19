@@ -81,8 +81,8 @@ export function AirbnbCalculator() {
         <NumberField id="other" label="Other annual costs" prefix="$" value={other} onChange={setOther} />
       </form>
       <ResultPanel positive={result.cashFlow > 0} badge="Profitable">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Annual cash flow after debt</p>
-        <p data-result-hero="" className={`text-4xl font-semibold ${result.cashFlow < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Annual cash flow after debt</p>
+        <p data-result-hero="" className={`font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums md:text-4xl ${result.cashFlow < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
           <AnimatedCurrency value={result.cashFlow} />
         </p>
         <BreakdownBar net={result.cashFlow} taxes={result.operatingCosts} fees={result.monthlyMortgage * 12} taxLabel="Operating costs" feeLabel="Debt service" />

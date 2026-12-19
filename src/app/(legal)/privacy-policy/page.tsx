@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <div className="article mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-heading text-4xl">Privacy policy</h1>
+      <h1 className="font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] md:text-4xl">Privacy policy</h1>
       <p>
         Calculator inputs are processed in your browser. FieldLedger does not require an account and does not store the income, mileage, price, or property figures you enter.
       </p>

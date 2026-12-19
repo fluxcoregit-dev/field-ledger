@@ -85,7 +85,7 @@ export function ResultPanel({
       }`}
     >
       {positive && badge ? (
-        <p className="mb-3 inline-flex items-center rounded-md border border-[#0F5132]/30 bg-[#0F5132]/5 px-2 py-0.5 text-xs font-medium text-[#0F5132]">
+        <p className="mb-3 inline-flex items-center rounded-md border border-[#0F5132]/30 bg-[#0F5132]/5 px-2 py-1 font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-[#0F5132]">
           ✓ {badge}
         </p>
       ) : null}

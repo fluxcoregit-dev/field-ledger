@@ -59,8 +59,8 @@ export function TokenCalculator() {
         <NumberField id="cached" label="Share of input tokens that are cached" suffix="%" value={cached} onChange={setCached} slider={{ min: 0, max: 90, step: 5 }} hint="Cached input is billed at the cache-read rate. Leave 0 if you do not use prompt caching." />
       </form>
       <ResultPanel>
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Lower monthly token cost</p>
-        <p data-result-hero="" className="font-heading text-4xl text-[#141413]">{cheaper}</p>
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Lower monthly token cost</p>
+        <p data-result-hero="" className="font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] text-[#141413] md:text-4xl">{cheaper}</p>
         <BreakdownBar
           net={Math.min(leftCost.monthly, rightCost.monthly)}
           taxes={0}
@@ -132,8 +132,8 @@ export function EtsyDigitalCalculator() {
         />
       </form>
       <ResultPanel positive={result.monthlyProfit > 0} badge="Profitable">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Monthly passive net profit</p>
-        <p data-result-hero="" className={`text-4xl font-semibold ${result.monthlyProfit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Monthly passive net profit</p>
+        <p data-result-hero="" className={`font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums md:text-4xl ${result.monthlyProfit < 0 ? "text-destructive" : "text-[#0F5132]"}`}>
           <AnimatedCurrency value={result.monthlyProfit} />
         </p>
         <BreakdownBar net={result.monthlyProfit} taxes={result.hostingCost * parseAmount(quantity)} fees={result.fees * parseAmount(quantity)} taxLabel="Hosting" feeLabel="Etsy fees" />
@@ -221,8 +221,8 @@ export function DoorDashCalculator() {
         <NumberField id="dash-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} slider={{ min: 0, max: 13, step: 0.5 }} />
       </form>
       <ResultPanel positive={(result.hourlyAfterTax ?? 0) > 0} badge="Profitable">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Effective hourly wage after fuel and self-employment tax</p>
-        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Effective hourly wage after fuel and self-employment tax</p>
+        <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.hourlyAfterTax ?? 0} digits={2} />
         </p>
         <BreakdownBar net={result.afterTax} taxes={result.totalTax} fees={result.gasCost + parseAmount(other)} feeLabel="Fuel and costs" />

@@ -13,7 +13,7 @@ export function Navbar() {
   return (
     <header className="border-b border-stone-300 bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-        <Link href="/" className="font-heading text-xl tracking-tight text-primary">
+        <Link href="/" className="font-serif text-xl font-medium tracking-[-0.02em] text-primary">
           FieldLedger
         </Link>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

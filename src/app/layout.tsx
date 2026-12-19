@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Inter, Newsreader } from "next/font/google";
+import { JetBrains_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
 
-const sans = Inter({
+const serif = Newsreader({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  variable: "--font-serif",
+});
+
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
   variable: "--font-sans",
 });
 
-const display = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-display",
-});
-
-const mono = IBM_Plex_Mono({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  display: "swap",
   variable: "--font-mono",
 });
 
@@ -34,8 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   const adsense = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
 
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable} h-full`}>
+      <body className="flex min-h-full flex-col font-sans antialiased text-stone-900">
         {adsense ? (
           <Script
             id="adsense"

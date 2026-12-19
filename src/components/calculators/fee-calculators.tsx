@@ -35,8 +35,8 @@ export function AppStoreCalculator() {
         />
       </form>
       <ResultPanel positive={result.net > 0} badge="Profitable">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Net proceeds</p>
-        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Net proceeds</p>
+        <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.net} digits={2} />
         </p>
         <BreakdownBar net={result.net} taxes={0} fees={result.commission} feeLabel="Apple commission" />
@@ -79,8 +79,8 @@ export function ProcessorCalculator() {
         />
       </form>
       <ResultPanel positive={Boolean(checkout && result.stripe.fees < checkout.fees)} badge="Net Advantage">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Stripe fees</p>
-        <p data-result-hero="" className="text-4xl font-semibold text-[#141413]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Stripe fees</p>
+        <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#141413] md:text-4xl">
           <AnimatedCurrency value={result.stripe.fees} digits={2} />
         </p>
         <BreakdownBar net={result.stripe.net} taxes={0} fees={result.stripe.fees} feeLabel="Stripe fees" />

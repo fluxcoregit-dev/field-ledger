@@ -68,8 +68,8 @@ export function TaxCalculator() {
         />
       </form>
       <ResultPanel positive={Math.max(0, parseAmount(profit) + parseAmount(w2) + parseAmount(other) - result.totalTax) > 0} badge="Profitable">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Estimated 2026 tax still to pay</p>
-        <p data-result-hero="" className="mt-1 text-4xl font-semibold text-[#141413]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Estimated 2026 tax still to pay</p>
+        <p data-result-hero="" className="mt-1 font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#141413] md:text-4xl">
           <AnimatedCurrency value={result.remaining} digits={2} />
         </p>
         <BreakdownBar
@@ -80,7 +80,7 @@ export function TaxCalculator() {
           taxLabel="Income tax"
           feeLabel="Self-employment tax"
         />
-        <p className="mt-2 text-sm text-muted-foreground">About {moneyExact(result.quarterly)} per remaining quarterly payment if you split the balance four ways.</p>
+        <p className="mt-2 font-sans text-sm font-normal leading-[1.4] text-muted-foreground">About <span className="font-mono text-[15px] font-medium leading-none tabular-nums">{moneyExact(result.quarterly)}</span> per remaining quarterly payment if you split the balance four ways.</p>
         <div className="mt-5 rounded-md border border-stone-300 bg-[#f3f2ee] p-4 text-foreground">
           <ResultRow label="Self-employment tax" value={moneyExact(result.se.seTax)} />
           <ResultRow label="Social Security portion" value={moneyExact(result.se.socialSecurity)} />

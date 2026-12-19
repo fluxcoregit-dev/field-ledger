@@ -142,8 +142,8 @@ export function HomeExperience() {
       <section className="fintech-hero text-stone-50">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)] lg:items-end lg:py-14">
           <div>
-            <p className="text-sm font-medium tracking-wide text-emerald-200/80 uppercase">United States · tax year 2026</p>
-            <h1 className="mt-3 max-w-xl font-heading text-4xl leading-tight text-white sm:text-5xl">
+            <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-emerald-200/80">United States · tax year 2026</p>
+            <h1 className="mt-3 max-w-xl font-serif text-4xl font-medium leading-[1.1] tracking-[-0.025em] text-white md:text-5xl">
               Precision money calculators for <span className="text-emerald-300">independent work.</span>
             </h1>
             <p className="mt-4 max-w-xl text-lg leading-8 text-stone-200">
@@ -174,11 +174,11 @@ export function HomeExperience() {
           </div>
 
           <aside className="rounded-xl border border-white/15 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-md">
-            <p className="text-sm text-emerald-100">Quick 2026 Take-Home Preview</p>
+            <p className="font-sans text-sm font-semibold leading-[1.4] text-emerald-100">Quick 2026 Take-Home Preview</p>
             <p className="mt-1 text-sm text-stone-300">Single filer, QBI applied, no W-2 wages, no state tax.</p>
             <div className="mt-4 flex items-baseline justify-between gap-3">
               <span className="text-sm text-stone-300">Annual revenue</span>
-              <span className="font-mono text-sm tabular-nums text-white">{money(revenue)}</span>
+              <span className="font-mono text-[15px] font-medium leading-none tabular-nums text-white">{money(revenue)}</span>
             </div>
             <input
               type="range"
@@ -190,22 +190,22 @@ export function HomeExperience() {
               aria-label="Annual revenue"
               className="fintech-slider mt-2 h-11 w-full"
             />
-            <div className="mt-2 flex justify-between font-mono text-[11px] tabular-nums text-stone-400">
+            <div className="mt-2 flex justify-between font-mono text-[15px] font-medium leading-none tabular-nums text-stone-400">
               <span>$40,000</span>
               <span>$250,000</span>
             </div>
             <p className="mt-4 text-sm text-stone-300">Estimated take-home</p>
-            <p className="text-4xl font-semibold text-emerald-300">
+            <p className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-emerald-300 md:text-4xl">
               <AnimatedCurrency value={takeHome} />
             </p>
             <div className="mt-4 grid gap-2 border-t border-white/10 pt-3 text-sm">
               <div className="flex justify-between gap-3">
                 <span className="text-stone-300">Estimated 2026 tax</span>
-                <AnimatedCurrency value={preview.totalTax} digits={2} className="text-sm text-white" />
+                <AnimatedCurrency value={preview.totalTax} digits={2} className="text-[15px] font-medium leading-none text-white" />
               </div>
               <div className="flex justify-between gap-3">
                 <span className="text-stone-300">Self-employment tax</span>
-                <AnimatedCurrency value={preview.se.seTax + preview.se.additionalMedicare} digits={2} className="text-sm text-white" />
+                <AnimatedCurrency value={preview.se.seTax + preview.se.additionalMedicare} digits={2} className="text-[15px] font-medium leading-none text-white" />
               </div>
             </div>
             <Link
@@ -220,7 +220,7 @@ export function HomeExperience() {
 
       <section className="bg-[#FAF9F6]">
         <div className="mx-auto max-w-6xl px-4 py-8">
-          <h2 className="font-heading text-3xl">Popular 2026 Scenarios</h2>
+          <h2 className="font-sans text-xl font-semibold leading-[1.3] tracking-[-0.015em] md:text-[22px]">Popular 2026 Scenarios</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {scenarios.map((scenario) => (
               <Link
@@ -228,8 +228,8 @@ export function HomeExperience() {
                 href={scenario.href}
                 className={`rounded-xl border border-stone-200 border-t-2 bg-white p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${scenario.accent}`}
               >
-                <span className="block font-heading text-xl leading-tight">{scenario.title}</span>
-                <span className="mt-2 block text-sm leading-6 text-muted-foreground">{scenario.persona}</span>
+                <span className="block font-sans text-sm font-semibold leading-[1.4]">{scenario.title}</span>
+                <span className="mt-2 block font-sans text-base font-normal leading-[1.65] text-stone-700">{scenario.persona}</span>
               </Link>
             ))}
           </div>
@@ -239,8 +239,8 @@ export function HomeExperience() {
       <div id="calculators" className="mx-auto max-w-6xl px-4 pb-4">
         {visible.map((group) => (
           <section key={group.category} className="grid gap-6 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-            <h2 className="font-heading text-2xl leading-tight lg:sticky lg:top-6 lg:self-start">
-              <span className={`mb-3 inline-flex size-8 items-center justify-center rounded-md text-xs font-medium text-white ${group.badge}`}>
+            <h2 className="font-sans text-xl font-semibold leading-[1.3] tracking-[-0.015em] md:text-[22px] lg:sticky lg:top-6 lg:self-start">
+              <span className={`mb-3 inline-flex size-8 items-center justify-center rounded-md font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-white ${group.badge}`}>
                 {group.number}
               </span>
               <span className="block">{group.title}</span>
@@ -261,11 +261,11 @@ export function HomeExperience() {
                         <Icon className={`size-5 ${group.icon}`} />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-heading text-2xl leading-tight">{item.title}</span>
-                        <span className={`mt-2 inline-block rounded-full px-2 py-0.5 text-xs ${group.tint} ${group.icon}`}>
+                        <span className="block font-sans text-sm font-semibold leading-[1.4]">{item.title}</span>
+                        <span className={`mt-2 inline-block rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] ${group.tint} ${group.icon}`}>
                           {meta?.tag ?? item.audience}
                         </span>
-                        <span className="mt-2 block text-sm leading-6 text-muted-foreground">{item.description}</span>
+                        <span className="mt-2 block font-sans text-base font-normal leading-[1.65] text-stone-700">{item.description}</span>
                       </span>
                       <span
                         aria-hidden="true"
@@ -280,8 +280,8 @@ export function HomeExperience() {
           </section>
         ))}
         <section className="mt-4 max-w-3xl border-t border-stone-200 py-8">
-          <h2 className="font-heading text-3xl">How to use these pages</h2>
-          <p className="mt-3 leading-7 text-muted-foreground">
+          <h2 className="font-sans text-xl font-semibold leading-[1.3] tracking-[-0.015em] md:text-[22px]">How to use these pages</h2>
+          <p className="mt-3 font-sans text-base font-normal leading-[1.65] text-stone-700">
             Enter your own numbers. The result updates in the browser and is not saved. Read the explanation under the calculator before you treat a figure as a filing amount, a purchase decision, or a price. Tax pages use 2026 federal figures, including the $184,500 Social Security wage base and the July 1 mileage-rate change. They are estimates, not advice.
           </p>
         </section>

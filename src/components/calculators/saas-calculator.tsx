@@ -45,8 +45,8 @@ export function SaasCalculator() {
         <NumberField id="new-cust" label="New customers" value={newCustomers} onChange={setNewCustomers} />
       </form>
       <ResultPanel positive={result.netNewMrr > 0} badge="Net Advantage">
-        <p data-result-kicker="" className="text-sm text-muted-foreground">Ending MRR</p>
-        <p data-result-hero="" className="text-4xl font-semibold text-[#0F5132]">
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Ending MRR</p>
+        <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.endingMrr} />
         </p>
         <BreakdownBar net={result.endingMrr} taxes={parseAmount(churnedMrr) + parseAmount(contractionMrr)} fees={0} netLabel="Ending MRR" taxLabel="Churn and contraction" feeLabel="Platform/SE fees" />

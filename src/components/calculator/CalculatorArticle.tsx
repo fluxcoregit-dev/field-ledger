@@ -46,14 +46,14 @@ export function CalculatorArticle({ slug }: { slug: string }) {
   return (
     <article className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <p className="text-sm text-muted-foreground">
+      <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-muted-foreground">
         <Link href="/" className="hover:text-primary">
           Calculators
         </Link>{" "}
         / {calculator.shortTitle}
       </p>
-      <h1 className="mt-2 max-w-3xl font-heading text-3xl leading-tight sm:text-4xl">{calculator.title}</h1>
-      <p className="mt-2 max-w-3xl text-base leading-7 text-muted-foreground">{calculator.description}</p>
+      <h1 className="mt-2 max-w-3xl font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] md:text-4xl">{calculator.title}</h1>
+      <p className="mt-2 max-w-3xl font-sans text-base font-normal leading-[1.65] text-stone-700">{calculator.description}</p>
       <CalculatorShell>
         <CalculatorFor slug={slug} />
       </CalculatorShell>
@@ -63,13 +63,13 @@ export function CalculatorArticle({ slug }: { slug: string }) {
       <FaqAccordion faqs={guide.faqs} />
       <AdSlot placement="after-guide" />
       <section className="mt-10">
-        <h2 className="font-heading text-2xl">Related calculators</h2>
+        <h2 className="font-sans text-xl font-semibold leading-[1.3] tracking-[-0.015em] md:text-[22px]">Related calculators</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {relatedCalculators(slug).map((item) => (
             <li key={item.slug}>
               <Link href={`/calculators/${item.slug}`} className="block rounded-md border border-stone-300 bg-white p-4 hover:border-stone-900">
-                <span className="font-medium">{item.shortTitle}</span>
-                <span className="mt-1 block text-sm text-muted-foreground">{item.audience}</span>
+                <span className="font-sans text-sm font-semibold leading-[1.4]">{item.shortTitle}</span>
+                <span className="mt-1 block font-sans text-sm font-normal leading-[1.4] text-stone-700">{item.audience}</span>
               </Link>
             </li>
           ))}

@@ -35,7 +35,7 @@ export function NumberField({
   return (
     <div className="grid content-start gap-1.5 self-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="text-sm font-medium text-foreground" htmlFor={id}>
+        <label className="font-sans text-sm font-semibold leading-[1.4] text-foreground" htmlFor={id}>
           {label}
         </label>
         {presets ? (
@@ -45,7 +45,7 @@ export function NumberField({
                 key={preset.value}
                 type="button"
                 onClick={() => onChange(preset.value)}
-                className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-transform active:scale-[0.98] ${
+                className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none tabular-nums transition-transform active:scale-[0.98] ${
                   value === preset.value
                     ? "border-stone-900 bg-stone-900 text-white"
                     : "border-stone-300 bg-white text-stone-700 hover:border-stone-900"
@@ -59,7 +59,7 @@ export function NumberField({
       </div>
       <div className="flex h-11 items-center rounded-md border border-stone-300 bg-white px-2.5 focus-within:border-stone-900">
         {prefix ? (
-          <span className="shrink-0 select-none pr-1.5 font-mono text-sm tabular-nums text-muted-foreground">{prefix}</span>
+          <span className="shrink-0 select-none pr-1.5 font-mono text-[15px] font-medium leading-none tabular-nums text-muted-foreground">{prefix}</span>
         ) : null}
         <Input
           id={id}
@@ -70,10 +70,10 @@ export function NumberField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onChange={(event) => onChange(sanitizeAmountInput(event.target.value))}
-          className="h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 font-mono text-sm tabular-nums shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-sm dark:bg-transparent"
+          className="h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0 font-mono text-[15px] font-medium leading-none tabular-nums shadow-none focus-visible:border-0 focus-visible:ring-0 md:text-[15px] dark:bg-transparent"
         />
         {suffix ? (
-          <span className="shrink-0 select-none pl-1.5 font-mono text-sm tabular-nums text-muted-foreground">{suffix}</span>
+          <span className="shrink-0 select-none pl-1.5 font-mono text-[15px] font-medium leading-none tabular-nums text-muted-foreground">{suffix}</span>
         ) : null}
       </div>
       {slider ? (
@@ -108,14 +108,14 @@ export function SelectField({
 }) {
   return (
     <div className="grid content-start gap-1.5 self-start">
-      <label className="text-sm font-medium" htmlFor={id}>
+      <label className="font-sans text-sm font-semibold leading-[1.4]" htmlFor={id}>
         {label}
       </label>
       <select
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 rounded-md border border-stone-300 bg-white px-2.5 text-sm outline-none focus-visible:border-stone-900"
+        className="h-11 rounded-md border border-stone-300 bg-white px-2.5 font-sans text-sm outline-none focus-visible:border-stone-900"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -140,14 +140,14 @@ export function PresetButtons({
 }) {
   return (
     <div className="grid gap-1.5 sm:col-span-2">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="font-sans text-sm font-semibold leading-[1.4]">{label}</span>
       <div className="flex flex-wrap gap-2">
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`min-h-9 rounded-md border px-2.5 font-mono text-xs tabular-nums transition-transform active:scale-[0.98] ${
+            className={`min-h-9 rounded-md border px-2.5 font-mono text-[15px] font-medium leading-none tabular-nums transition-transform active:scale-[0.98] ${
               value === option.value ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"
             }`}
           >
@@ -167,14 +167,14 @@ export function ResultRow({ label, value, emphasize = false }: { label: string; 
         emphasize ? "mt-1 border-t-[3px] border-double border-stone-300 pt-3 font-semibold" : "border-b border-stone-200"
       }`}
     >
-      <span data-result-label="" className={`text-sm ${emphasize ? "text-foreground" : "text-muted-foreground"}`}>{label}</span>
-      <span data-result-value="" className={`text-right font-mono tabular-nums ${emphasize ? "text-base" : "text-sm font-medium"}`}>{value}</span>
+      <span data-result-label="" className={`font-sans text-sm leading-[1.4] ${emphasize ? "font-semibold text-foreground" : "font-medium text-muted-foreground"}`}>{label}</span>
+      <span data-result-value="" className="text-right font-mono text-[15px] font-medium leading-none tabular-nums">{value}</span>
     </div>
   );
 }
 
 export function ResultSection({ title }: { title: string }) {
-  return <h2 className="pt-1 font-heading text-lg text-foreground">{title}</h2>;
+  return <h2 className="pt-1 font-sans text-xl font-semibold leading-[1.3] tracking-[-0.015em] text-foreground md:text-[22px]">{title}</h2>;
 }
 
 function share(part: number, total: number): number {
@@ -212,7 +212,7 @@ export function BreakdownBar({
         <span className="h-full bg-amber-600 transition-all duration-300 ease-out" style={{ width: `${taxPct}%` }} />
         <span className="h-full bg-stone-400 transition-all duration-300 ease-out" style={{ width: `${feePct}%` }} />
       </div>
-      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-muted-foreground">
+      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] tabular-nums text-muted-foreground">
         <span>
           <span className="mr-1 inline-block size-1.5 rounded-sm bg-[#0F5132]" />
           {netLabel} {netPct.toFixed(0)}%

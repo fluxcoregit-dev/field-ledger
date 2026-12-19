@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 export default function MethodologyPage() {
   return (
     <div className="article mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-heading text-4xl">Methodology</h1>
+      <h1 className="font-serif text-3xl font-medium leading-[1.15] tracking-[-0.02em] md:text-4xl">Methodology</h1>
       <h2>2026 federal tax</h2>
       <p>
         Self-employment tax uses 92.35% of net profit, 12.4% Social Security up to the $184,500 wage base after W-2 Social Security wages, 2.9% Medicare, and 0.9% Additional Medicare Tax above the filing-status threshold. No self-employment tax is computed when net earnings are under $400. Half of regular self-employment tax is deducted before income tax.
