@@ -129,7 +129,7 @@ export function HomeExperience() {
                   <Link
                     key={item.slug}
                     href={`/calculators/${item.slug}`}
-                    className="group flex items-start justify-between gap-4 border-b border-l-2 border-b-stone-200 border-l-transparent px-2 py-4 transition-colors hover:border-l-stone-900 hover:bg-stone-100/70"
+                    className="ledger-row group flex items-start justify-between gap-4 px-2 py-4"
                   >
                     <span>
                       <span className="block font-heading text-2xl leading-tight">{item.title}</span>
@@ -140,7 +140,7 @@ export function HomeExperience() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className="mt-1 shrink-0 text-lg text-stone-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      className="ledger-arrow mt-1 shrink-0 text-lg text-stone-500"
                     >
                       ↗
                     </span>

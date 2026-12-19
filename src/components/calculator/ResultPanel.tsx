@@ -90,7 +90,7 @@ export function ResultPanel({
         </p>
       ) : null}
       {children}
-      <div className="relative mt-5">
+      <div className="relative mt-8">
         <button
           type="button"
           onClick={copySummary}
@@ -108,7 +108,7 @@ export function ResultPanel({
           Copy Summary
         </button>
         {copied ? (
-          <span className="absolute -top-8 left-3 rounded-md border border-[#0F5132]/30 bg-white px-2 py-0.5 text-xs font-medium text-[#0F5132] shadow-none">
+          <span className="absolute -top-7 left-0 rounded-md border border-[#0F5132]/30 bg-white px-2 py-0.5 text-xs font-medium text-[#0F5132]">
             Copied
           </span>
         ) : null}

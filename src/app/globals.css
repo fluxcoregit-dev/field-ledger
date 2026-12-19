@@ -105,6 +105,25 @@
   background-size: 20px 20px;
 }
 
+.ledger-row {
+  border-bottom: 1px solid #e7e5e4;
+  border-left: 2px solid transparent;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.ledger-row:hover {
+  border-left-color: #1c1917;
+  background-color: rgb(245 245 244 / 0.7);
+}
+
+.ledger-arrow {
+  transition: transform 200ms ease;
+}
+
+.ledger-row:hover .ledger-arrow {
+  transform: translate(0.125rem, -0.125rem);
+}
+
 .ledger-win-pulse {
   animation: ledger-win-pulse 700ms ease-out;
 }
