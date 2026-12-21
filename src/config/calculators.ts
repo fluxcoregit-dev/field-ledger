@@ -16,7 +16,7 @@ export type CalculatorMeta = {
   lastUpdated: string;
 };
 
-const updated = "2026-12-19";
+const updated = "2026-12-21";
 
 export const calculators: CalculatorMeta[] = [
   {
@@ -119,16 +119,16 @@ export const calculators: CalculatorMeta[] = [
     slug: "etsy-seller-profit",
     title: "Etsy Seller Profit Calculator",
     shortTitle: "Etsy profit",
-    description: "Price one US Etsy order after listing, transaction, processing, and ad fees.",
+    description: "Price one Etsy order after listing, transaction, country processing, and ad fees.",
     audience: "Etsy sellers",
     category: "Marketplaces and payments",
     h1: "Etsy Seller Profit Calculator After Fees for 2026",
     seoTitle: "Etsy Seller Profit Calculator After Fees (2026)",
     metaDescription:
-      "Price one US Etsy order after the listing fee, transaction fee, payment processing, and Offsite Ads. Free, instant browser calculation—no signup.",
+      "Price one Etsy order after the listing fee, transaction fee, country payment processing, and Offsite Ads. Free, instant browser calculation—no signup.",
     primaryKeyword: "Etsy seller profit calculator",
     secondaryKeywords: ["Etsy fee calculator", "Etsy profit margin", "Etsy seller fees 2026"],
-    lead: "This Etsy seller profit calculator prices one US order after the listing fee, transaction fee, payment processing, and Offsite Ads. Sellers checking an Etsy fee calculator against item cost and shipping can see the margin left on that sale.",
+    lead: "This Etsy seller profit calculator prices one order after the listing fee, transaction fee, payment processing for the shop’s country, and Offsite Ads. Sellers checking an Etsy fee calculator against item cost and shipping can see the margin left on that sale.",
     lastUpdated: updated,
   },
   {

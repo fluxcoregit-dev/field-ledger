@@ -12,7 +12,7 @@ export function AirbnbCalculator() {
   const [down, setDown] = useState("25");
   const [closing, setClosing] = useState("8000");
   const [furnishing, setFurnishing] = useState("25000");
-  const [rate, setRate] = useState("7");
+  const [rate, setRate] = useState("7.15");
   const [years, setYears] = useState("30");
   const [nightly, setNightly] = useState("220");
   const [occupancy, setOccupancy] = useState("55");
@@ -28,6 +28,10 @@ export function AirbnbCalculator() {
   const [utilities, setUtilities] = useState("350");
   const [hoa, setHoa] = useState("0");
   const [other, setOther] = useState("1200");
+  const [basis, setBasis] = useState("300000");
+  const [peakRate, setPeakRate] = useState("0");
+  const [peakOcc, setPeakOcc] = useState("0");
+  const [peakNights, setPeakNights] = useState("0");
 
   const result = useMemo(
     () =>
@@ -52,8 +56,12 @@ export function AirbnbCalculator() {
         utilitiesMonthly: parseAmount(utilities),
         hoaMonthly: parseAmount(hoa),
         otherAnnual: parseAmount(other),
+        buildingBasis: parseAmount(basis),
+        peakNightlyRate: parseAmount(peakRate),
+        peakOccupancy: parseAmount(peakOcc) / 100,
+        peakNights: parseAmount(peakNights),
       }),
-    [price, down, closing, furnishing, rate, years, nightly, occupancy, stay, cleanFee, cleanCost, hostFee, mgmt, maint, supplies, tax, insurance, utilities, hoa, other],
+    [price, down, closing, furnishing, rate, years, nightly, occupancy, stay, cleanFee, cleanCost, hostFee, mgmt, maint, supplies, tax, insurance, utilities, hoa, other, basis, peakRate, peakOcc, peakNights],
   );
 
   return (
@@ -63,10 +71,14 @@ export function AirbnbCalculator() {
         <NumberField id="down" label="Down payment" suffix="%" value={down} onChange={setDown} />
         <NumberField id="closing" label="Closing costs" prefix="$" value={closing} onChange={setClosing} />
         <NumberField id="furnishing" label="Furnishing and setup" prefix="$" value={furnishing} onChange={setFurnishing} />
-        <NumberField id="rate" label="Mortgage rate" suffix="%" value={rate} onChange={setRate} />
+        <NumberField id="rate" label="Mortgage rate" suffix="%" value={rate} onChange={setRate} hint="Default 7.15% is the Freddie Mac 30-year average on 17 December 2026. An investment loan is often higher." />
         <NumberField id="years" label="Loan term" suffix="years" value={years} onChange={setYears} />
         <NumberField id="nightly" label="Average nightly rate" prefix="$" value={nightly} onChange={setNightly} slider={{ min: 50, max: 600, step: 5 }} presets={[{ value: "150", label: "$150" }, { value: "220", label: "$220" }, { value: "300", label: "$300" }]} />
-        <NumberField id="occ" label="Annual occupancy" suffix="%" value={occupancy} onChange={setOccupancy} hint="Use a full-year average, not peak season." slider={{ min: 20, max: 90, step: 1 }} />
+        <NumberField id="occ" label="Shoulder-season occupancy" suffix="%" value={occupancy} onChange={setOccupancy} hint="Used for the whole year when peak nights are 0. This page does not pull local listing comps." slider={{ min: 20, max: 90, step: 1 }} />
+        <NumberField id="peak-nights" label="Peak-season nights" value={peakNights} onChange={setPeakNights} hint="Leave 0 to use one occupancy and one nightly rate for the year." />
+        <NumberField id="peak-rate" label="Peak nightly rate" prefix="$" value={peakRate} onChange={setPeakRate} />
+        <NumberField id="peak-occ" label="Peak occupancy" suffix="%" value={peakOcc} onChange={setPeakOcc} />
+        <NumberField id="basis" label="Building basis for depreciation" prefix="$" value={basis} onChange={setBasis} hint="Depreciation uses this basis divided by 27.5 years. Land is not depreciated." />
         <NumberField id="stay" label="Average stay" suffix="nights" value={stay} onChange={setStay} />
         <NumberField id="clean-fee" label="Cleaning fee charged" prefix="$" value={cleanFee} onChange={setCleanFee} />
         <NumberField id="clean-cost" label="Cleaning cost per turn" prefix="$" value={cleanCost} onChange={setCleanCost} />
@@ -95,6 +107,8 @@ export function AirbnbCalculator() {
           <ResultRow label="Cap rate" value={pct(result.capRate ?? 0)} />
           <ResultRow label="Cash-on-cash return" value={pct(result.cashOnCash ?? 0)} emphasize />
           <ResultRow label="Break-even occupancy" value={pct(result.breakEvenOccupancy ?? 0)} />
+          <ResultRow label="Annual depreciation" value={money(result.depreciation)} />
+          <ResultRow label="NOI minus depreciation" value={money(result.taxableIncome)} />
         </div>
       </ResultPanel>
     </div>

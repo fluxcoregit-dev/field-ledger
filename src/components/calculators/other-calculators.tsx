@@ -1,11 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BreakdownBar, NumberField, PresetButtons, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
+import { BreakdownBar, NumberField, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ResultPanel } from "@/components/calculator/ResultPanel";
-import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "@/lib/calculators/compare";
-import { calculateEtsy } from "@/lib/calculators/etsy";
+import { compareOffers, rideshareNet, sCorpSavings, solveFreelanceRate } from "@/lib/calculators/compare";
+import { STATE_OPTIONS } from "@/lib/state-tax-2026";
+import { calculateEtsy, ETSY_SHOPS, etsyShop } from "@/lib/calculators/etsy";
 import { money, moneyExact, num, pct, wholeDollars } from "@/lib/format";
 import { cleanQueryAmount, useQueryPrefill } from "@/lib/query-prefill";
 import type { FilingStatus } from "@/lib/tax-2026";
@@ -20,10 +21,17 @@ const statuses = [
 export function OfferCalculator() {
   const [status, setStatus] = useState<FilingStatus>("single");
   const [salary, setSalary] = useState("90000");
-  const [benefits, setBenefits] = useState("12000");
+  const [benefits, setBenefits] = useState("0");
+  const [healthBenefit, setHealthBenefit] = useState("9000");
+  const [match, setMatch] = useState("3000");
+  const [unpaid, setUnpaid] = useState("3");
   const [contract, setContract] = useState("120000");
   const [expenses, setExpenses] = useState("6000");
+  const [health, setHealth] = useState("9000");
+  const [stateCode, setStateCode] = useState("FLAT");
   const [stateRate, setStateRate] = useState("5");
+  const [sstb, setSstb] = useState("no");
+  const [hours, setHours] = useState("40");
 
   useQueryPrefill((params) => {
     const nextSalary = cleanQueryAmount(params.get("salary"));
@@ -46,22 +54,29 @@ export function OfferCalculator() {
         filingStatus: status,
         w2Salary: salaryAmount,
         w2Benefits: benefitsAmount,
+        healthBenefit: parseAmount(healthBenefit),
+        retirementMatch: parseAmount(match),
+        unpaidWeeks: parseAmount(unpaid),
         contractorPay: contractAmount,
         contractorExpenses: expensesAmount,
+        contractorHealth: parseAmount(health),
         stateRate: parseAmount(stateRate) / 100,
+        stateCode,
+        specifiedService: sstb === "yes",
+        hoursPerWeek: parseAmount(hours),
       }),
-    [status, salaryAmount, benefitsAmount, contractAmount, expensesAmount, stateRate],
+    [status, salaryAmount, benefitsAmount, healthBenefit, match, unpaid, contractAmount, expensesAmount, health, stateRate, stateCode, sstb, hours],
   );
 
   const w2Fica = wholeDollars(result.w2Fica);
   const w2Federal = wholeDollars(result.w2IncomeTax);
   const w2State = wholeDollars(result.w2StateTax);
-  const w2Package = salaryAmount - w2Fica - w2Federal - w2State + benefitsAmount;
-  const contractorProfit = Math.max(0, contractAmount - expensesAmount);
+  const w2Package = result.w2TakeHome;
+  const contractorProfit = result.contractorProfit;
   const contractorSeTax = wholeDollars(result.contractorSeTax);
   const contractorIncomeTax = wholeDollars(result.contractorIncomeTax + result.contractorStateTax);
-  const contractorTakeHome = contractorProfit - contractorSeTax - contractorIncomeTax;
-  const gap = contractorTakeHome - w2Package;
+  const contractorTakeHome = result.contractorTakeHome;
+  const gap = result.gap;
   const contractorAhead = gap > 0;
   const w2Ahead = gap < 0;
 
@@ -70,10 +85,17 @@ export function OfferCalculator() {
       <form className="grid content-start items-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="offer-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
-        <NumberField id="benefits" label="Annual value of W-2 benefits" prefix="$" value={benefits} onChange={setBenefits} hint="Health insurance, retirement match, and other benefits you would lose." />
-        <NumberField id="contract" label="1099 contract pay" prefix="$" value={contract} onChange={setContract} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
+        <NumberField id="health-benefit" label="W-2 health insurance paid by the employer" prefix="$" value={healthBenefit} onChange={setHealthBenefit} hint="Counted as a benefit, not as cash you can spend." />
+        <NumberField id="match" label="W-2 retirement match" prefix="$" value={match} onChange={setMatch} />
+        <NumberField id="benefits" label="Other W-2 benefits" prefix="$" value={benefits} onChange={setBenefits} />
+        <NumberField id="contract" label="1099 contract pay if you work all 52 weeks" prefix="$" value={contract} onChange={setContract} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
+        <NumberField id="unpaid" label="Unpaid weeks off on the contract" value={unpaid} onChange={setUnpaid} hint="Contract pay is reduced for weeks you would not bill." />
+        <NumberField id="hours-week" label="Hours per week" value={hours} onChange={setHours} />
         <NumberField id="expenses" label="Contractor business expenses" prefix="$" value={expenses} onChange={setExpenses} />
-        <NumberField id="offer-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
+        <NumberField id="contractor-health" label="Health insurance the contractor pays" prefix="$" value={health} onChange={setHealth} />
+        <SelectField id="offer-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
+        {stateCode === "FLAT" ? <NumberField id="offer-flat" label="Flat state tax rate" suffix="%" value={stateRate} onChange={setStateRate} /> : null}
+        <SelectField id="offer-sstb" label="Specified service contract" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
       </form>
       <ResultPanel positive={contractorAhead} badge="Net Advantage">
         <p data-result-kicker="" className={`font-sans text-sm font-semibold leading-[1.4] ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
@@ -93,15 +115,20 @@ export function OfferCalculator() {
           <ResultRow label="W-2 employee FICA" value={money(w2Fica)} />
           <ResultRow label="W-2 federal income tax" value={money(w2Federal)} />
           <ResultRow label="W-2 state income tax" value={money(w2State)} />
-          <ResultRow label="Annual value of W-2 benefits" value={money(benefitsAmount)} />
+          <ResultRow label="W-2 cash after tax" value={money(result.w2Cash)} />
+          <ResultRow label="W-2 benefits kept separate from cash" value={money(result.benefitValue)} />
           <ResultRow label="W-2 package after tax + benefits" value={money(w2Package)} emphasize />
           <div className="my-3 border-t border-border" />
           <ResultSection title="1099 Breakdown" />
-          <ResultRow label="1099 contract pay" value={money(contractAmount)} />
+          <ResultRow label="1099 contract pay after unpaid weeks" value={money(result.contractorPay)} />
           <ResultRow label="Contractor business expenses" value={money(expensesAmount)} />
           <ResultRow label="1099 net profit (after expenses)" value={money(contractorProfit)} />
+          <ResultRow label="Contractor health insurance" value={money(result.contractorHealth)} />
+          <ResultRow label="1099 QBI deduction" value={money(result.contractorQbi)} />
           <ResultRow label="1099 self-employment tax" value={money(contractorSeTax)} />
           <ResultRow label="1099 federal & state income tax" value={money(contractorIncomeTax)} />
+          <ResultRow label="Break-even contract pay" value={money(result.breakEvenAnnual)} />
+          <ResultRow label="Break-even hourly rate" value={moneyExact(result.breakEvenHourly ?? 0)} />
           <p className="pb-1 text-xs leading-5 text-muted-foreground">
             Income tax uses the deductible half of self-employment tax and the QBI deduction when it applies.
           </p>
@@ -116,12 +143,17 @@ export function RideshareCalculator() {
   const [status, setStatus] = useState<FilingStatus>("single");
   const [appOneGross, setAppOneGross] = useState("28000");
   const [appOneFee, setAppOneFee] = useState("25");
+  const [appOneTips, setAppOneTips] = useState("0");
   const [appTwoGross, setAppTwoGross] = useState("14000");
   const [appTwoFee, setAppTwoFee] = useState("20");
+  const [appTwoTips, setAppTwoTips] = useState("0");
   const [h1, setH1] = useState("8000");
   const [h2, setH2] = useState("9000");
+  const [deadhead, setDeadhead] = useState("0");
+  const [fuel, setFuel] = useState("0");
   const [other, setOther] = useState("1200");
   const [hours, setHours] = useState("1400");
+  const [stateCode, setStateCode] = useState("FLAT");
   const [stateRate, setStateRate] = useState("4");
   const result = useMemo(
     () =>
@@ -129,15 +161,20 @@ export function RideshareCalculator() {
         filingStatus: status,
         appOneGross: parseAmount(appOneGross),
         appOneFeeRate: parseAmount(appOneFee) / 100,
+        appOneTips: parseAmount(appOneTips),
         appTwoGross: parseAmount(appTwoGross),
         appTwoFeeRate: parseAmount(appTwoFee) / 100,
+        appTwoTips: parseAmount(appTwoTips),
         milesH1: parseAmount(h1),
         milesH2: parseAmount(h2),
+        deadheadMiles: parseAmount(deadhead),
+        fuelCost: parseAmount(fuel),
         otherExpenses: parseAmount(other),
         hours: parseAmount(hours),
         stateRate: parseAmount(stateRate) / 100,
+        stateCode,
       }),
-    [status, appOneGross, appOneFee, appTwoGross, appTwoFee, h1, h2, other, hours, stateRate],
+    [status, appOneGross, appOneFee, appOneTips, appTwoGross, appTwoFee, appTwoTips, h1, h2, deadhead, fuel, other, hours, stateRate, stateCode],
   );
 
   return (
@@ -146,35 +183,45 @@ export function RideshareCalculator() {
         <div className="sm:col-span-2">
           <SelectField id="ride-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         </div>
-        <NumberField id="app-one-gross" label="App 1 gross fares" prefix="$" value={appOneGross} onChange={setAppOneGross} hint="Customer fares and tips before the platform fee." presets={[{ value: "20000", label: "$20k" }, { value: "28000", label: "$28k" }, { value: "42000", label: "$42k" }]} />
+        <NumberField id="app-one-gross" label="App 1 fares before tips" prefix="$" value={appOneGross} onChange={setAppOneGross} hint="The platform fee applies to fares. Tips are entered separately." presets={[{ value: "20000", label: "$20k" }, { value: "28000", label: "$28k" }, { value: "42000", label: "$42k" }]} />
         <NumberField id="app-one-fee" label="App 1 platform service fee" suffix="%" value={appOneFee} onChange={setAppOneFee} />
-        <NumberField id="app-two-gross" label="App 2 gross fares" prefix="$" value={appTwoGross} onChange={setAppTwoGross} hint="Leave 0 if you drove for only one app." />
+        <NumberField id="app-one-tips" label="App 1 tips" prefix="$" value={appOneTips} onChange={setAppOneTips} />
+        <NumberField id="app-two-gross" label="App 2 fares before tips" prefix="$" value={appTwoGross} onChange={setAppTwoGross} hint="Leave 0 if you drove for only one app." />
         <NumberField id="app-two-fee" label="App 2 platform service fee" suffix="%" value={appTwoFee} onChange={setAppTwoFee} />
+        <NumberField id="app-two-tips" label="App 2 tips" prefix="$" value={appTwoTips} onChange={setAppTwoTips} />
         <NumberField id="h1" label="Business miles, Jan–Jun" value={h1} onChange={setH1} hint="2026 rate: 72.5 cents." />
         <NumberField id="h2" label="Business miles, Jul–Dec" value={h2} onChange={setH2} hint="2026 rate: 76 cents." />
-        <NumberField id="ride-other" label="Other business expenses" prefix="$" value={other} onChange={setOther} hint="Phone share, tolls, and parking. Not fuel." />
+        <NumberField id="deadhead" label="Deadhead miles" value={deadhead} onChange={setDeadhead} hint="Miles without a passenger. Counted at the July–December rate unless you split them yourself." />
+        <NumberField id="fuel" label="Fuel paid" prefix="$" value={fuel} onChange={setFuel} hint="Cash cost. The mileage amount is the economic vehicle cost." />
+        <NumberField id="ride-other" label="Other business expenses" prefix="$" value={other} onChange={setOther} hint="Phone share, tolls, and parking." />
         <NumberField id="hours" label="Hours worked" value={hours} onChange={setHours} />
-        <NumberField id="ride-state" label="Rough state tax rate" suffix="%" value={stateRate} onChange={setStateRate} />
+        <SelectField id="ride-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
+        {stateCode === "FLAT" ? <NumberField id="ride-flat" label="Flat state tax rate" suffix="%" value={stateRate} onChange={setStateRate} /> : null}
       </form>
       <ResultPanel positive={result.afterTax > 0} badge="Profitable">
-        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Net after platform fees, mileage, and estimated tax</p>
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Cash left after fuel, other costs, and estimated tax</p>
         <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.afterTax} />
         </p>
-        <BreakdownBar net={result.afterTax} taxes={result.totalTax + parseAmount(other)} fees={result.platformFees} />
+        <BreakdownBar net={result.afterTax} taxes={result.totalTax + parseAmount(other) + result.fuelCost} fees={result.platformFees} />
         <div className="mt-4">
-          <ResultRow label="Gross fares, both apps" value={money(result.gross)} />
+          <ResultRow label="Fares and tips, both apps" value={money(result.gross)} />
+          <ResultRow label="Tips kept out of the platform fee" value={money(result.tips)} />
           <ResultRow label="App 1 platform fee" value={moneyExact(result.appOneFee)} />
           <ResultRow label="App 2 platform fee" value={moneyExact(result.appTwoFee)} />
           <ResultRow label="Net after platform fees" value={money(result.netAfterFees)} />
           <ResultRow label="Jan–Jun mileage deduction, 72.5¢" value={moneyExact(result.deductionH1)} />
           <ResultRow label="Jul–Dec mileage deduction, 76¢" value={moneyExact(result.deductionH2)} />
-          <ResultRow label="Extra deduction from the July rate" value={moneyExact(result.julyIncrease)} />
-          <ResultRow label="Net after fees per business mile" value={moneyExact(result.netPerMile ?? 0)} />
+          <ResultRow label="Deadhead mileage deduction" value={moneyExact(result.deadheadDeduction)} />
+          <ResultRow label="Fuel paid" value={moneyExact(result.fuelCost)} />
+          <ResultRow label="Cash profit after fuel" value={money(result.cashProfit)} />
+          <ResultRow label="Economic profit after mileage" value={money(result.economicProfit)} />
+          <ResultRow label="Qualified tips deduction" value={moneyExact(result.tipsDeduction)} />
           <ResultRow label="Profit used for tax" value={money(result.taxProfit)} />
           <ResultRow label="Self-employment tax" value={moneyExact(result.seTax)} />
           <ResultRow label="Total estimated tax" value={moneyExact(result.totalTax)} />
-          <ResultRow label="Net per hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
+          <ResultRow label="Cash per hour after tax" value={moneyExact(result.hourlyCash ?? 0)} />
+          <ResultRow label="Economic net per hour after tax" value={moneyExact(result.hourlyAfterTax ?? 0)} emphasize />
         </div>
       </ResultPanel>
     </div>
@@ -182,42 +229,43 @@ export function RideshareCalculator() {
 }
 
 export function RateCalculator() {
+  const [status, setStatus] = useState<FilingStatus>("single");
   const [goal, setGoal] = useState("80000");
   const [expenses, setExpenses] = useState("8000");
-  const [tax, setTax] = useState("28");
+  const [health, setHealth] = useState("0");
+  const [retirement, setRetirement] = useState("0");
   const [weeks, setWeeks] = useState("46");
   const [hours, setHours] = useState("40");
   const [billable, setBillable] = useState("60");
+  const [stateCode, setStateCode] = useState("");
+  const [sstb, setSstb] = useState("no");
   const result = useMemo(
     () =>
-      freelanceRate({
+      solveFreelanceRate({
+        filingStatus: status,
         takeHomeGoal: parseAmount(goal),
         annualExpenses: parseAmount(expenses),
-        taxRate: parseAmount(tax) / 100,
+        healthInsurance: parseAmount(health),
+        retirementContribution: parseAmount(retirement),
         weeksWorked: parseAmount(weeks),
         hoursPerWeek: parseAmount(hours),
         billableShare: parseAmount(billable) / 100,
+        stateCode,
+        specifiedService: sstb === "yes",
       }),
-    [goal, expenses, tax, weeks, hours, billable],
+    [status, goal, expenses, health, retirement, weeks, hours, billable, stateCode, sstb],
   );
 
   return (
     <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
+        <SelectField id="rate-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
-        <NumberField id="tax-rate" label="Combined tax set-aside" suffix="%" value={tax} onChange={setTax} hint="Include self-employment tax, income tax, and state tax." slider={{ min: 10, max: 45, step: 1 }} />
-        <PresetButtons
-          label="Common set-aside rates"
-          value={tax}
-          onChange={setTax}
-          options={[
-            { value: "15", label: "15%" },
-            { value: "20", label: "20%" },
-            { value: "25", label: "25%" },
-            { value: "30", label: "30%" },
-          ]}
-        />
+        <NumberField id="rate-health" label="Health insurance you pay" prefix="$" value={health} onChange={setHealth} />
+        <NumberField id="rate-retirement" label="Retirement contribution" prefix="$" value={retirement} onChange={setRetirement} />
+        <SelectField id="rate-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
+        <SelectField id="rate-sstb" label="Specified service business" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
         <NumberField id="weeks" label="Weeks worked" value={weeks} onChange={setWeeks} />
         <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} presets={[{ value: "20", label: "20 hrs" }, { value: "40", label: "40 hrs" }]} />
         <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} slider={{ min: 20, max: 90, step: 1 }} />
@@ -227,9 +275,12 @@ export function RateCalculator() {
         <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.hourly ?? 0} digits={2} />
         </p>
-        <BreakdownBar net={parseAmount(goal)} taxes={Math.max(0, result.grossNeeded - parseAmount(goal) - parseAmount(expenses))} fees={parseAmount(expenses)} />
+        <BreakdownBar net={result.takeHome} taxes={result.totalTax} fees={parseAmount(expenses) + parseAmount(health) + parseAmount(retirement)} />
         <div className="mt-4">
           <ResultRow label="Gross revenue needed" value={money(result.grossNeeded)} />
+          <ResultRow label="Take-home at that billing" value={money(result.takeHome)} />
+          <ResultRow label="Tax set aside from the 2026 calculation" value={pct(result.setAsideRate)} />
+          <ResultRow label="QBI deduction" value={money(result.qbiDeduction)} />
           <ResultRow label="Billable hours" value={num(result.billableHours, 0)} />
           <ResultRow label="Day rate, 8 billable hours" value={money(result.dayRate ?? 0)} />
           <ResultRow label="Target weekly billings" value={money(result.weekly ?? 0)} emphasize />
@@ -244,6 +295,11 @@ export function ScorpCalculator() {
   const [profit, setProfit] = useState("140000");
   const [salary, setSalary] = useState("70000");
   const [cost, setCost] = useState("2500");
+  const [stateCode, setStateCode] = useState("");
+  const [suta, setSuta] = useState("0");
+  const [market, setMarket] = useState("0");
+  const [ownerHours, setOwnerHours] = useState("40");
+  const [sstb, setSstb] = useState("no");
 
   useQueryPrefill((params) => {
     const nextProfit = cleanQueryAmount(params.get("profit"));
@@ -259,8 +315,13 @@ export function ScorpCalculator() {
         netProfit: parseAmount(profit),
         reasonableSalary: parseAmount(salary),
         complianceCost: parseAmount(cost),
+        stateCode,
+        suta: parseAmount(suta),
+        marketSalary: parseAmount(market),
+        ownerHours: parseAmount(ownerHours),
+        specifiedService: sstb === "yes",
       }),
-    [status, profit, salary, cost],
+    [status, profit, salary, cost, stateCode, suta, market, ownerHours, sstb],
   );
 
   return (
@@ -270,19 +331,30 @@ export function ScorpCalculator() {
         <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="scorp-salary" label="Reasonable W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "60000", label: "$60k" }, { value: "70000", label: "$70k" }, { value: "90000", label: "$90k" }]} />
         <NumberField id="scorp-cost" label="Extra payroll and filing cost" prefix="$" value={cost} onChange={setCost} />
+        <NumberField id="scorp-suta" label="State unemployment tax" prefix="$" value={suta} onChange={setSuta} hint="Optional. Federal unemployment tax on the owner is included as $42 when a salary is paid." />
+        <NumberField id="scorp-market" label="Market salary for this work, full time" prefix="$" value={market} onChange={setMarket} hint="Enter a salary you can support, such as a published wage for the role. The page scales it to the hours below." />
+        <NumberField id="scorp-hours" label="Owner hours per week" value={ownerHours} onChange={setOwnerHours} />
+        <SelectField id="scorp-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
+        <SelectField id="scorp-sstb" label="Specified service business" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
       </form>
       <ResultPanel positive={result.estimatedSavings > 0} badge="Net Advantage">
-        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Estimated payroll-tax difference</p>
+        <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">After-tax cash, S corp minus sole proprietor</p>
         <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.estimatedSavings} />
         </p>
-        <BreakdownBar net={result.distribution} taxes={result.payrollTax} fees={parseAmount(cost)} netLabel="Profit left" taxLabel="Payroll tax" feeLabel="Filing cost" />
+        <BreakdownBar net={result.scorpCash} taxes={result.payrollTax + result.scorpIncomeTax} fees={parseAmount(cost)} netLabel="Cash kept" taxLabel="Payroll and income tax" feeLabel="Filing cost" />
         <div className="mt-4">
+          <ResultRow label="Sole proprietor cash after tax" value={moneyExact(result.soleCash)} />
           <ResultRow label="Sole proprietor SE tax" value={moneyExact(result.solePropSeTax)} />
+          <ResultRow label="Sole proprietor QBI deduction" value={moneyExact(result.solePropQbi)} />
           <ResultRow label="S corp employee FICA" value={moneyExact(result.employeeFica)} />
           <ResultRow label="S corp employer FICA" value={moneyExact(result.employerFica)} />
-          <ResultRow label="Total payroll tax on salary" value={moneyExact(result.payrollTax)} />
-          <ResultRow label="Profit left after salary, employer tax, and costs" value={money(result.distribution)} emphasize />
+          <ResultRow label="Federal unemployment tax" value={moneyExact(result.futa)} />
+          <ResultRow label="K-1 profit after salary, employer tax, and costs" value={money(result.distribution)} />
+          <ResultRow label="QBI on the K-1 only" value={moneyExact(result.scorpQbi)} />
+          <ResultRow label="S corp cash after tax" value={moneyExact(result.scorpCash)} emphasize />
+          <ResultRow label="Payroll-tax difference only" value={moneyExact(result.payrollTaxDifference)} />
+          {result.suggestedSalary !== null ? <ResultRow label="Market salary scaled to hours" value={moneyExact(result.suggestedSalary)} /> : null}
         </div>
       </ResultPanel>
     </div>
@@ -296,30 +368,59 @@ export function EtsyCalculator() {
   const [cogs, setCogs] = useState("12");
   const [shipCost, setShipCost] = useState("5.50");
   const [ads, setAds] = useState("0");
+  const [etsyAds, setEtsyAds] = useState("0");
+  const [extra, setExtra] = useState("0");
+  const [conversion, setConversion] = useState("no");
   const [listing, setListing] = useState("yes");
-  const result = useMemo(
-    () =>
-      calculateEtsy({
-        itemPrice: parseAmount(price),
-        shippingCharged: parseAmount(ship),
-        salesTax: parseAmount(tax),
-        cogs: parseAmount(cogs),
-        shippingCost: parseAmount(shipCost),
-        offsiteAdsRate: parseAmount(ads) / 100,
-        includeListingFee: listing === "yes",
-      }),
-    [price, ship, tax, cogs, shipCost, ads, listing],
-  );
+  const [shopId, setShopId] = useState("us");
+  const [flatFee, setFlatFee] = useState("0.25");
+  const shop = etsyShop(shopId);
+  const result = calculateEtsy({
+    itemPrice: parseAmount(price),
+    shippingCharged: parseAmount(ship),
+    salesTax: parseAmount(tax),
+    cogs: parseAmount(cogs),
+    shippingCost: parseAmount(shipCost),
+    offsiteAdsRate: parseAmount(ads) / 100,
+    includeListingFee: listing === "yes",
+    extraUnits: parseAmount(extra),
+    currencyConversion: conversion === "yes",
+    etsyAds: parseAmount(etsyAds),
+    shopId,
+    processingFixed: parseAmount(flatFee),
+  });
 
   return (
     <div data-calculator="" className="grid gap-6 lg:grid-cols-[3fr_2fr]">
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="item" label="Item price" prefix="$" value={price} onChange={setPrice} presets={[{ value: "20", label: "$20" }, { value: "40", label: "$40" }, { value: "80", label: "$80" }]} />
         <NumberField id="ship" label="Shipping charged to buyer" prefix="$" value={ship} onChange={setShip} />
-        <NumberField id="sales-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="US payment processing applies to the total including sales tax. The 6.5% transaction fee does not." />
+        <NumberField id="sales-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="Payment processing applies to the total including sales tax. For a US seller, the 6.5% transaction fee does not." />
         <NumberField id="cogs" label="Cost of goods" prefix="$" value={cogs} onChange={setCogs} />
         <NumberField id="ship-cost" label="Actual shipping cost" prefix="$" value={shipCost} onChange={setShipCost} />
-        <NumberField id="ads" label="Offsite Ads fee, if this sale was attributed" suffix="%" value={ads} onChange={setAds} hint="Use 15% or 12% only when the order came from an Offsite Ad. Otherwise leave 0." slider={{ min: 0, max: 15, step: 1 }} />
+        <NumberField id="ads" label="Offsite Ads fee, if this sale was attributed" suffix="%" value={ads} onChange={setAds} hint="Use 15% or 12% only when the order came from an Offsite Ad. The fee stops at $100." slider={{ min: 0, max: 15, step: 1 }} />
+        <NumberField id="etsy-ads" label="Etsy Ads cost on this order" prefix="$" value={etsyAds} onChange={setEtsyAds} />
+        <NumberField id="extra-units" label="Extra units on this order" value={extra} onChange={setExtra} hint="Each extra unit adds a $0.20 listing fee when the listing renews." />
+        <SelectField
+          id="shop"
+          label="Shop bank-account country"
+          value={shopId}
+          onChange={(value) => {
+            const next = etsyShop(value);
+            setShopId(next.id);
+            setFlatFee(next.fixedCurrency === "USD" ? String(next.processingFixed) : "0");
+          }}
+          options={ETSY_SHOPS.map((item) => ({ value: item.id, label: item.label }))}
+        />
+        <NumberField
+          id="flat-fee"
+          label="Flat processing fee in the order currency"
+          prefix="$"
+          value={flatFee}
+          onChange={setFlatFee}
+          hint={shop.fixedCurrency === "USD" ? `Etsy publishes ${shop.processingRate * 100}% plus $${shop.processingFixed.toFixed(2)} for this shop.` : `Etsy publishes ${shop.processingRate * 100}% plus ${shop.processingFixed} ${shop.fixedCurrency}. Enter that flat fee after converting it into the currency of this order.`}
+        />
+        <SelectField id="conversion" label="Currency conversion, 2.5%" value={conversion} onChange={setConversion} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes, listing currency differs from the payment account" }]} />
         <SelectField
           id="listing"
           label="Include the $0.20 listing fee"
@@ -341,7 +442,10 @@ export function EtsyCalculator() {
           <ResultRow label="Listing fee" value={moneyExact(result.listingFee)} />
           <ResultRow label="Transaction fee, 6.5%" value={moneyExact(result.transactionFee)} />
           <ResultRow label="Payment processing" value={moneyExact(result.processingFee)} />
-          <ResultRow label="Offsite Ads" value={moneyExact(result.offsiteAdsFee)} />
+          <ResultRow label="Regulatory operating fee" value={moneyExact(result.regulatoryFee)} />
+          <ResultRow label="Offsite Ads, capped at $100" value={moneyExact(result.offsiteAdsFee)} />
+          <ResultRow label="Currency conversion" value={moneyExact(result.conversionFee)} />
+          <ResultRow label="Etsy Ads" value={moneyExact(result.etsyAds)} />
           <ResultRow label="Total Etsy fees" value={moneyExact(result.totalFees)} />
           <ResultRow label="Margin on item plus shipping charged" value={pct(result.margin ?? 0)} emphasize />
         </div>

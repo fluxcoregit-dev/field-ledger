@@ -13,7 +13,7 @@ export const saasGuide = {
         "Start with MRR on the first day of the month. Use one currency and one definition. If a $1,200 annual plan is recurring, count $100 of MRR. Do not count $1,200 in the month the invoice was paid. New MRR comes from customers who were not in the opening base. Expansion is upgrades or added seats from customers who were already there. Contraction is downgrades from customers who stayed. Churned MRR is recurring revenue from customers who cancelled.",
         "Ending MRR equals starting MRR plus new MRR plus expansion, minus contraction and churned MRR. ARR on this page is ending MRR times 12. That is a run rate, not cash in the bank. Net new MRR is ending MRR minus starting MRR. A company can post positive net new MRR and still have a retention problem.",
         "Customer churn is customers lost divided by customers at the start. It ignores how much those customers paid. Revenue churn uses dollars. Gross revenue churn is churned MRR plus contraction, divided by starting MRR. Net revenue churn subtracts expansion before dividing. Net revenue retention looks only at the opening cohort. New customer revenue stays out of NRR. Gross revenue retention is 100% minus gross revenue churn.",
-        "If you enter customer counts, average revenue per account is starting MRR divided by starting customers. A simple lifetime is 1 divided by monthly customer churn. Simple lifetime value is that lifetime times ARPA. It ignores gross margin and expansion. Treat it as a rough comparison, not a valuation.",
+        "If you enter customer counts, average revenue per account is starting MRR divided by starting customers. A simple lifetime is 1 divided by monthly customer churn. Lifetime value after margin multiplies that lifetime by ARPA and by gross margin. CAC payback divides acquisition cost by monthly gross profit. The page also places churn and NRR against simple bands.",
       ],
     },
     {
@@ -76,14 +76,14 @@ export const airbnbGuide = {
     {
       heading: "A worked purchase",
       paragraphs: [
-        "The default example is a $400,000 property with 25% down. Closing costs are $8,000 and furnishing is $25,000, so cash invested is $133,000. The loan is $300,000 at 7% for 30 years. At $220 a night and 55% occupancy, the calendar has about 201 booked nights. With three-night stays, that is about 67 turns. Gross revenue includes those cleaning fees. After the host fee, maintenance, supplies, cleaning, tax, insurance, and utilities, NOI is what remains before the mortgage.",
+        "The default example is a $400,000 property with 25% down. Closing costs are $8,000 and furnishing is $25,000, so cash invested is $133,000. The loan is $300,000 at 7.15% for 30 years, the Freddie Mac average on 17 December 2026. At $220 a night and 55% occupancy, the calendar has about 201 booked nights. Peak nights can use a different rate and occupancy. Depreciation uses building basis divided by 27.5. The page does not look up nearby listings.",
         "If cash flow is negative, the property may still build equity through principal paydown. The bank account is still funding the gap. Compare break-even occupancy with a conservative local average. If you need 62% occupancy and the market runs 54%, the deal needs a better rate or a lower price. A 20% miss on nightly rate or occupancy moves every later number.",
       ],
     },
     {
       heading: "Limits that change the decision",
       paragraphs: [
-        "This model leaves out income tax, depreciation, and lodging tax you collect and remit. It leaves out furniture replacement after year one. It assumes the interest rate and occupancy you typed. Lender tests can differ from the cash-flow view on this page. Appreciation is not included. A return that only works if the house rises is a different bet.",
+        "This model shows depreciation and NOI after depreciation. It leaves out the income-tax rate on that amount, and lodging tax you collect and remit. It leaves out furniture replacement after year one. Nightly rate and occupancy are the numbers you type. Local comparable listings are not pulled in. Appreciation is not included.",
         "Use local comps with the same bedroom count, and use annual averages. Then check permits, HOA rules, and insurance that covers short-term rental use. Run a slower occupancy case before you treat cash-on-cash as a forecast.",
       ],
     },

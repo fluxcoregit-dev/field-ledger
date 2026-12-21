@@ -10,8 +10,8 @@ export const offerGuide = {
     {
       heading: "Step by step",
       paragraphs: [
-        "Choose a filing status. The standard deduction and brackets change the income-tax side of both offers. Enter the W-2 salary and a dollar value for benefits you would lose. Include the employer share of health insurance and a retirement match. If you do not know the health premium, a placeholder is better than zero. The W-2 side subtracts employee FICA, federal income tax, and rough state tax. It then adds the benefit value back.",
-        "On the contract side, enter expected 1099 pay and the expenses required to earn it. Profit is pay minus expenses. Self-employment tax follows the 2026 Schedule SE method. That method uses 92.35% of profit, 12.4% Social Security up to $184,500, and 2.9% Medicare. Half of that tax reduces income. The page also applies a simplified QBI deduction under the 2026 threshold. Contract take-home is profit minus estimated tax.",
+        "Choose a filing status and a state. Enter the W-2 salary, the employer’s health insurance, the retirement match, and any other benefits. Those benefits stay separate from cash. The W-2 side subtracts employee FICA, federal income tax, and state tax, then adds the benefit value.",
+        "On the contract side, enter the pay you could bill across 52 weeks, unpaid weeks off, expenses, and the health insurance you would buy. Unpaid weeks reduce the contract pay. Self-employment tax follows the 2026 Schedule SE method. QBI uses the phase-in, including a specified-service answer. The page also solves the contract pay and hourly rate that match the W-2 package.",
         "The headline gap is contract take-home minus the W-2 package. A positive gap means the contract leaves more under these assumptions. A negative gap means the salary package is ahead. Change the benefit value and the expense line before you treat a close result as a decision.",
       ],
     },
@@ -37,11 +37,11 @@ export const offerGuide = {
     },
     {
       q: "Are benefits added to W-2 take-home?",
-      a: "Yes. The comparison adds the benefit value you enter. A salary with health insurance is not treated as equal to the same salary with none.",
+      a: "Benefits are added to the W-2 package and shown apart from cash take-home. A salary with health insurance is not treated as equal to the same salary with none.",
     },
     {
       q: "Does the contractor get a QBI deduction?",
-      a: "Often, if the work qualifies and taxable income is under the 2026 threshold. The page uses the simplified 20% calculation and skips it above the threshold.",
+      a: "Often, if the work qualifies. Above the 2026 threshold the page uses the phase-in, and a specified-service contract can lose the deduction.",
     },
     {
       q: "What if I have both a salary and contract income?",
@@ -62,8 +62,8 @@ export const rideshareGuide = {
     {
       heading: "Step by step",
       paragraphs: [
-        "Enter gross fares for each app, including tips paid through that app. Enter each app’s platform service fee as a percent of those gross fares. If one app already reports only the net deposit, enter that deposit as the gross fare and set the fee to zero so the fee is not subtracted twice. Leave the second app at zero if you drove for only one platform.",
-        "Split business miles into January through June and July through December. The page multiplies the first half by 72.5 cents and the second half by 76 cents. It also shows the extra deduction created by the 3.5 cent July increase. Other expenses can include a phone share, tolls, and parking. Do not enter fuel here if you are using the mileage deduction. Fuel belongs on the DoorDash page, where gas is a cash cost.",
+        "Enter fares for each app, then enter tips separately. The platform fee applies to fares. Tips are generally paid through to the driver. If one app already reports only the net deposit, enter that deposit as the fare and set the fee to zero so the fee is not subtracted twice. Leave the second app at zero if you drove for only one platform.",
+        "Split business miles into January through June and July through December, and add deadhead miles. The page multiplies the first half by 72.5 cents and the second half by 76 cents. Fuel is a cash cost. The mileage amount is the economic vehicle cost. Other expenses can include a phone share, tolls, and parking. Qualified tips can reduce income tax.",
         "Tax profit is net fares after platform fees, minus the mileage deduction, minus other expenses. The page estimates 2026 self-employment tax and federal income tax on that profit, and it can add a flat state rate. The headline is what remains after those fees, the mileage deduction’s tax effect, and estimated tax. Net per mile uses fares after platform fees divided by business miles.",
       ],
     },
@@ -114,8 +114,8 @@ export const rateGuide = {
     {
       heading: "Step by step",
       paragraphs: [
-        "Enter the annual take-home you want after tax and after business expenses. Enter annual expenses, including software, insurance, and equipment. Enter a combined tax set-aside that covers self-employment tax, federal income tax, and state tax. The preset buttons set 15%, 20%, 25%, or 30%. If you are unsure, run the self-employment tax estimator and use the effective rate it shows.",
-        "Gross revenue needed equals take-home plus expenses, divided by one minus the tax rate. A 28% set-aside means you keep 72 cents of each revenue dollar. The gross has to be higher than the take-home. Then enter weeks worked, hours each week, and the billable share. Billable hours equal weeks times hours times that share. The hourly rate is gross revenue needed divided by billable hours. The day rate multiplies the hourly rate by eight.",
+        "Enter the annual take-home you want after tax, business expenses, health insurance, and any retirement contribution. Choose a filing status and a state. The page solves the billings that leave that take-home after the 2026 self-employment tax, brackets, QBI, and state tax.",
+        "Then enter weeks worked, hours each week, and the billable share. Billable hours equal weeks times hours times that share. The hourly rate is gross revenue needed divided by billable hours. The day rate multiplies the hourly rate by eight. The set-aside percent is the tax on those billings divided by the billings.",
       ],
     },
     {
@@ -160,14 +160,14 @@ export const scorpGuide = {
       heading: "The S corporation question is mostly about payroll tax",
       paragraphs: [
         "A sole proprietor generally pays self-employment tax on business profit. An owner who elects S corporation status and works in the business generally must take a reasonable W-2 salary. Payroll tax applies to that salary. Profit left after the salary and employer payroll tax can often be distributed without another layer of self-employment tax. The possible savings are real, and they are easy to overstate. Payroll filings, a separate return, and state fees all cost money.",
-        "This calculator compares one year of sole-proprietor self-employment tax with payroll tax on the salary you enter. It then subtracts an extra compliance cost. It does not decide whether an S election is allowed. It does not decide whether the salary is reasonable.",
+        "This calculator compares one year of after-tax cash. The sole-proprietor side includes self-employment tax, income tax, and QBI. The S corporation side includes payroll tax, $42 of federal unemployment tax, income tax, and QBI on the K-1 only. A market salary you enter can be scaled to the owner’s hours. The page does not decide whether an S election is allowed.",
       ],
     },
     {
       heading: "Step by step",
       paragraphs: [
         "Enter business profit before owner pay. The sole-proprietor side computes 2026 self-employment tax on that profit. Enter the W-2 salary you would pay yourself. The page caps the salary at profit. A salary above profit is not a savings plan. Employee Social Security and Medicare come out of that salary. The corporation pays the matching employer share. Additional Medicare Tax can apply to the employee side above the filing-status threshold. Employer tax does not include that extra 0.9%.",
-        "Enter the extra yearly cost of payroll, a separate business return, and state fees. Profit left after salary, employer payroll tax, and that cost is shown as a rough distribution. Estimated savings equal sole-proprietor self-employment tax minus payroll tax minus the compliance cost. Income tax is not the headline. Both structures generally still face income tax on the profit. This page isolates the payroll-tax difference.",
+        "Enter the extra yearly cost of payroll, a separate business return, and state fees. Profit left after salary, employer payroll tax, unemployment tax, and that cost is the K-1. The headline is cash kept as an S corporation minus cash kept as a sole proprietor. The payroll-tax difference is still shown beside it.",
       ],
     },
     {
@@ -210,7 +210,7 @@ export const etsyGuide = {
     {
       heading: "A sale price is not a profit",
       paragraphs: [
-        "Etsy sellers often price from materials and a hoped-for margin, then see the fees later. For a US shop, most orders pay a $0.20 listing fee and a 6.5% transaction fee. Processing is 3% plus $0.25. The transaction fee applies to the item price plus shipping and gift wrap you charge. For US sellers it does not apply to sales tax. Payment processing applies to the total sale amount, including shipping and sales tax. Offsite Ads can add 15% or 12% when an order is attributed to one of those ads.",
+        "Etsy sellers often price from materials and a hoped-for margin, then see the fees later. Most orders pay a $0.20 listing fee and a 6.5% transaction fee. Processing depends on the shop’s bank-account country. A US shop pays 3% plus $0.25. The transaction fee applies to the item price plus shipping and gift wrap you charge. For US sellers it does not apply to sales tax. Payment processing applies to the total sale amount, including shipping and sales tax. Offsite Ads can add 15% or 12% when an order is attributed to one of those ads.",
         "This calculator prices one order. It subtracts those fees, materials, and the shipping label you actually buy. It shows the margin on the item price plus shipping charged. It does not estimate income tax. After you know the profit on a typical order, the freelance tax estimator can use annual profit.",
       ],
     },
@@ -218,21 +218,21 @@ export const etsyGuide = {
       heading: "Step by step",
       paragraphs: [
         "Enter the item price and the shipping you charge the buyer. Enter sales tax if you want the processing fee to include it. Etsy collects and remits sales tax in many states. That tax is not your revenue, but it can still sit in the processing-fee base. Enter the cost of goods and the label cost you pay. If this order came from an Offsite Ad, enter 15% or 12%. Otherwise leave the ads rate at zero. Include the $0.20 listing fee when the listing is new or renews because the item sold.",
-        "The transaction fee is 6.5% of item price plus shipping charged. Processing is 3% of item, shipping, and sales tax, plus $0.25. Profit equals item price plus shipping charged, minus cost of goods, minus your shipping cost, minus fees. Sales tax collected is not treated as profit.",
+        "Choose the shop’s bank-account country. The transaction fee is 6.5% of item price plus shipping charged. A US shop’s processing is 3% of item, shipping, and sales tax, plus $0.25. If Etsy publishes the flat fee in another currency, convert that flat fee into the currency of the order before you enter it. Profit equals item price plus shipping charged, minus cost of goods, minus your shipping cost, minus fees. Sales tax collected is not treated as profit.",
       ],
     },
     {
       heading: "A worked order",
       paragraphs: [
         "The default order is a $40 item with $6 shipping charged and $3 of sales tax. Materials are $12, and the label is $5.50. The transaction fee is 6.5% of $46, or $2.99. Processing is 3% of $49 plus $0.25, or $1.72. Add the $0.20 listing fee and fees are $4.91 before any Offsite Ads. Revenue that belongs to you is $46. After materials, the label, and fees, profit is $46 − $12 − $5.50 − $4.91 = $23.59. The margin on the $46 is about 51%.",
-        "If the same order had been attributed to Offsite Ads at 15%, another $6.90 would come out. Profit would fall to about $16.69. A shop that wins sales mainly through Offsite Ads cannot price as if those fees were rare. Free shipping still has a label cost. Build that cost into the item price.",
+        "If the same order had been attributed to Offsite Ads at 15%, another $6.90 would come out. Profit would fall to about $16.69. On a larger attributed order, the Offsite Ads fee stops at $100. A shop that wins sales mainly through Offsite Ads cannot price as if those fees were rare. Free shipping still has a label cost. Build that cost into the item price.",
       ],
     },
     {
       heading: "Pricing habits that protect the margin",
       paragraphs: [
         "Check the fee stack on your lowest-priced item, not only on your best seller. The $0.20 listing fee and the $0.25 processing fee hit a $12 order harder than a $40 order. Listing renewals can add another $0.20 for each extra quantity sold. Currency conversion and Etsy Ads you buy yourself are not in the default stack. Add them if they apply to the order.",
-        "Fee rates can change. This page uses Etsy’s published US fees checked for this calculator: $0.20 listing, 6.5% transaction, and 3% plus $0.25 processing. Confirm the current fee policy before you reprint a price list. Profit on the order is not take-home pay. Income tax and self-employment tax come later, on annual profit.",
+        "Fee rates can change. This page uses Etsy’s published fees checked on 21 December 2026: $0.20 listing, 6.5% transaction, country processing rates, and the regulatory operating fees on Etsy’s help page. VAT on those seller fees is not added. Confirm the current fee policy before you reprint a price list. Profit on the order is not take-home pay. Income tax and self-employment tax come later, on annual profit.",
       ],
     },
   ],

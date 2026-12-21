@@ -3,7 +3,7 @@ export const appStoreGuide = {
     {
       heading: "What App Store net revenue means",
       paragraphs: [
-        "A paid app or in-app purchase does not deposit the customer price into your account. Apple keeps a commission. The commission uses the price payable by the customer after taxes Apple remits. Proceeds are what remains after that commission. This page estimates that US figure. It does not model refunds, chargebacks, or a payout schedule.",
+        "A paid app or in-app purchase does not deposit the customer price into your account. Apple keeps a commission. The commission uses the price payable by the customer after taxes Apple remits. Proceeds are what remains after that commission. This page estimates that figure for the storefront you choose. It does not model refunds, chargebacks, or a payout schedule.",
         "For the United States storefront, the standard commission is 30%. Developers in the App Store Small Business Program pay 15% while they qualify. Auto-renewing subscriptions also use 15% after a subscriber has paid for more than one year. The program is aimed at developers with no more than $1 million in proceeds in the prior calendar year. Associated accounts count toward that line. If proceeds pass $1 million during the current year, the standard rate applies to later sales. Confirm eligibility in App Store Connect. This calculator does not decide whether you qualify.",
       ],
     },
@@ -11,7 +11,7 @@ export const appStoreGuide = {
       heading: "Step by step",
       paragraphs: [
         "Enter the price Apple uses for the commission. If a customer pays $4.99 plus sales tax that Apple remits, the commission base is $4.99. If you are unsure, use the customer price before tax. Then compare the result with one settled month in App Store Connect.",
-        "Enter the number of paid units. A free download is not a paid unit. A subscription renewal is a paid unit at the renewal price. Choose 15% if you are in the Small Business Program. Also choose 15% for subscription renewals after the first paid year. Choose 30% for the standard US commission. The result shows gross sales, Apple’s commission, net proceeds, and the share you keep.",
+        "Enter the number of paid units. Choose the storefront, the sale path, and whether the Small Business Program applies. Enter prior-year proceeds if you want the page to drop the reduced rate once proceeds pass $1 million. A US link-out is shown with no Apple commission as of 21 December 2026. Apple’s proposed link-out rates are not approved. The result shows gross sales, the rate used, commission, net proceeds, and the share you keep.",
         "Move the price slider to see that a low price still loses the same percentage. Commission is a share of price. A $0.99 unlock and a $49.99 unlock keep the same percentage. Apple is the merchant of record for these sales, so card-processing fees are not added here. Support or contractor costs are separate. For a tax set-aside, take the annual net into the freelance self-employment tax estimator.",
       ],
     },
@@ -24,9 +24,9 @@ export const appStoreGuide = {
       ],
     },
     {
-      heading: "Rates this page does not use",
+      heading: "Storefronts and paths this page prices",
       paragraphs: [
-        "European Union and China storefronts use different commission schedules. The EU App Store commission for Apple In-App Purchase is 26% standard and 15% for Small Business Program participants. Other EU rates apply to alternative payments and link-out offers. The China mainland storefront uses 25% standard and 12% for qualifying program sales. This page is a US calculator. Do not apply the US 30% rate to those storefronts.",
+        "Choose the storefront before you read the net. The United States uses 30% standard and 15% for the Small Business Program. The European Union uses 26% or 15% for in-app purchase from 1 October 2026. Japan uses 21% or 10%, plus 5% Apple payment processing. China mainland uses 25% or 12% from 15 March 2026. A US link-out is shown at 0% Apple commission as of 21 December 2026, because Apple’s proposed rates are not approved.",
         "Google Play has its own service-fee schedule and is not part of this result. External payment links and alternative distribution can also change what Apple charges. Refunds reduce proceeds after the sale. Apple’s payments report is the record of what was paid. Use this page to plan a price and a unit target. Reconcile it with that report before you treat the net as cash you can spend.",
       ],
     },
@@ -61,7 +61,7 @@ export const processorGuide = {
       heading: "Why Stripe and PayPal fees need the same order",
       paragraphs: [
         "Stripe and PayPal both charge a percentage plus a fixed fee. The published US rates are not the same. PayPal’s rate also depends on how the customer pays. A blended number hides that. This page prices the same order and the same transaction count on Stripe and on three PayPal US rates. Those PayPal rates are Checkout, a card through PayPal Checkout, and a card through Expanded Checkout.",
-        "The rates here were checked against the providers’ US pricing pages for this build. Stripe’s standard price is 2.9% + $0.30 per successful domestic card transaction. An international card adds 1.5%, so this page uses 4.4% + $0.30 for that case. Stripe also lists 1% when currency conversion is required. That conversion fee is not added here. A cross-border sale that also converts currency can cost more than the international result shown.",
+        "The rates here were checked against the providers’ US pricing pages for this build. Stripe’s standard price is 2.9% + $0.30 per successful domestic card transaction. An international card adds 1.5%. Currency conversion adds Stripe’s 1% or about 3% on PayPal when you select it. You can edit the Stripe rate. The page also solves the charge needed to receive a target amount, and it marks the cheapest option.",
       ],
     },
     {

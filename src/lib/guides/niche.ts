@@ -10,9 +10,9 @@ export const etsyDigitalGuide = {
     {
       heading: "Step by step",
       paragraphs: [
-        "Enter the download price. Use the slider to see how the fee share changes as the price moves. Enter sales tax if the buyer’s total includes it. Etsy collects and remits sales tax in many states. That tax is not income. US payment processing is charged on the order total including tax. A taxed $8 sale costs slightly more to process than an untaxed one.",
+        "Enter the download price. Use the slider to see how the fee share changes as the price moves. Enter sales tax if the buyer’s total includes it. Etsy collects and remits sales tax in many states. That tax is not income. Payment processing follows the shop’s bank-account country and is charged on the order total including tax. A taxed $8 sale costs slightly more to process than an untaxed one.",
         "Enter quantity sold per month. Enter the digital file or software hosting cost for one order, such as storage or a delivery tool divided by the orders it serves. Leave that cost at zero if the file costs nothing to deliver. Count the $0.20 listing fee when a multi-quantity listing renews after a sale. This page has no shipping label, no shipping charged to the buyer, and no packaging cost. Those belong on the physical Etsy order page.",
-        "The headline is monthly passive net profit: profit on one download times quantity sold. The card also shows each fee, hosting cost, and the fee share of the price. Move the price slider and watch the percentage. Fixed fees make low prices expensive. Raising a $4 file to $6 can improve the margin more than cutting a hosting cost you barely pay.",
+        "The headline is monthly pre-tax self-employment margin: profit on one download times quantity sold. Download income is generally self-employment income. The card also shows each fee, hosting cost, and the fee share of the price. Offsite Ads stop at $100. Move the price slider and watch the percentage.",
       ],
     },
     {
@@ -56,7 +56,7 @@ export const doordashGuide = {
       heading: "DoorDash pay, gas, and tax are three different numbers",
       paragraphs: [
         "A DoorDash statement can show base pay, tips, and promotions, and still say little about the week after the car. Gas is a cash cost. The IRS standard mileage rate is a tax deduction. Self-employment tax is a third calculation. It applies to profit after the deduction, not to the deposit. Mixing those three is how a busy week still leaves a tax bill in April.",
-        "This page is for a US DoorDash driver. Enter base pay, customer tips, and peak pay. Enter active dash hours, delivery miles, gallons of gas, and the gas price. Choose whether the tax estimate uses gallons times the gas price, or the IRS standard mileage deduction. The headline is the effective hourly wage after fuel and self-employment tax. Use the rideshare page when you need to compare two apps, platform fees, and the July mileage-rate split.",
+        "This page is for a US DoorDash driver. Enter base pay, customer tips, and peak pay. Enter active dash hours, available hours, delivery miles, gallons of gas, and the gas price. The default tax method is the full-year mileage blend: 72.5 cents through June and 76 cents from July. Fuel and an optional car cost per mile reduce cash. The headline is the hourly wage after those costs and tax. Qualified tips can reduce income tax.",
       ],
     },
     {
@@ -108,7 +108,7 @@ export const tokenGuide = {
       heading: "A token price is not a monthly bill",
       paragraphs: [
         "OpenAI and Anthropic publish prices per million tokens. A product bill depends on request volume, prompt length, answer length, and caching. Comparing two model names without those volumes can pick the cheaper list price and still produce a larger invoice. The model that looks close on input tokens can be far apart on output tokens. One request can also cross a long-context price tier.",
-        "This calculator compares two models at a time. The list, checked on 19 December 2026, includes GPT-6 Luna at $0.10 input and $0.50 output per million tokens. GPT-6.1 Terra is $1 and $5. GPT-6.2 Sol is $2 and $10. GPT-6.3 Astra is $8 and $40. It includes Claude Haiku 5.5 at $0.10 and $0.50 for prompts up to 100,000 tokens. Claude Sonnet 5.5 is $2 and $10. Claude Opus 5.5 is $4 and $20. Cached input uses each model’s published cache-read rate. The page does not include Batch, Fast, image tokens, or tool calls.",
+        "This calculator compares two models at a time. The list, checked on 21 December 2026, includes GPT-6 Luna, Terra, Sol, and Astra, Claude Haiku 5.5, Sonnet 5.5, Opus 5.5, and Fable 5.2, and Gemini 4 Carbon, Neon, and Helium. Cache reads, cache writes, and batch rates are included where the provider publishes them. A per-request cost below one cent is shown to four decimal places. Fast mode, image tokens, and tool calls are not included.",
       ],
     },
     {
@@ -145,7 +145,7 @@ export const tokenGuide = {
     },
     {
       q: "Does prompt caching always save money?",
-      a: "Cache reads are cheaper than fresh input, but cache writes have their own price. This page applies only the cache-read rate. It does not add cache-write charges.",
+      a: "Cache reads are cheaper than fresh input, but cache writes have their own price. Enter the share of input tokens that are writes if the first request fills the cache.",
     },
     {
       q: "Are these the prices for ChatGPT or Claude.ai subscriptions?",

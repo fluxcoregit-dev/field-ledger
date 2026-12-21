@@ -21,6 +21,10 @@ export type AirbnbInput = {
   utilitiesMonthly: number;
   hoaMonthly: number;
   otherAnnual: number;
+  buildingBasis?: number;
+  peakNightlyRate?: number;
+  peakOccupancy?: number;
+  peakNights?: number;
 };
 
 export type AirbnbResult = {
@@ -37,6 +41,8 @@ export type AirbnbResult = {
   capRate: number | null;
   breakEvenOccupancy: number | null;
   loanAmount: number;
+  depreciation: number;
+  taxableIncome: number;
 };
 
 function monthlyPayment(principal: number, annualRate: number, years: number): number {
@@ -50,9 +56,16 @@ function monthlyPayment(principal: number, annualRate: number, years: number): n
 export function calculateAirbnb(input: AirbnbInput): AirbnbResult {
   const occupancy = Math.min(1, Math.max(0, input.occupancy));
   const stay = Math.max(1, input.avgStayNights);
-  const bookedNights = 365 * occupancy;
+  const peakNights = Math.min(365, Math.max(0, input.peakNights ?? 0));
+  const peakOccupancy = Math.min(1, Math.max(0, input.peakOccupancy ?? 0));
+  const peakRate = Math.max(0, input.peakNightlyRate ?? 0);
+  const shoulderNights = 365 - peakNights;
+  const bookedNights = peakNights > 0 ? peakNights * peakOccupancy + shoulderNights * occupancy : 365 * occupancy;
+  const blendedRate = bookedNights > 0 && peakNights > 0
+    ? (peakNights * peakOccupancy * peakRate + shoulderNights * occupancy * input.nightlyRate) / bookedNights
+    : input.nightlyRate;
   const stays = bookedNights / stay;
-  const grossRevenue = roundCents(bookedNights * input.nightlyRate + stays * input.cleaningFeeCharged);
+  const grossRevenue = roundCents(bookedNights * blendedRate + stays * input.cleaningFeeCharged);
   const variableRate =
     input.hostFeeRate + input.managementRate + input.maintenanceRate + input.suppliesRate;
   const operatingCosts = roundCents(
@@ -75,7 +88,7 @@ export function calculateAirbnb(input: AirbnbInput): AirbnbResult {
   );
 
   const contributionPerNight =
-    input.nightlyRate * (1 - variableRate) +
+    blendedRate * (1 - variableRate) +
     (input.cleaningFeeCharged - input.cleaningCost) / stay;
   const fixed =
     input.propertyTax +
@@ -101,5 +114,7 @@ export function calculateAirbnb(input: AirbnbInput): AirbnbResult {
     capRate: input.purchasePrice > 0 ? noi / input.purchasePrice : null,
     breakEvenOccupancy,
     loanAmount,
+    depreciation: roundCents(Math.max(0, input.buildingBasis ?? 0) / 27.5),
+    taxableIncome: roundCents(noi - Math.max(0, input.buildingBasis ?? 0) / 27.5),
   };
 }

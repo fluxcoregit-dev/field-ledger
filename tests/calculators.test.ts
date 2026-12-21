@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { calculateAirbnb } from "../src/lib/calculators/airbnb";
-import { compareOffers, freelanceRate, rideshareNet, sCorpSavings } from "../src/lib/calculators/compare";
+import { compareOffers, freelanceRate, rideshareNet, sCorpSavings, solveFreelanceRate } from "../src/lib/calculators/compare";
 import { calculateEtsy } from "../src/lib/calculators/etsy";
 import { appStoreNet, compareProcessors } from "../src/lib/calculators/fees";
 import { doordashNet, etsyDigitalProfit, tokenCost } from "../src/lib/calculators/niche";
@@ -54,7 +54,30 @@ describe("freelance estimate", () => {
     });
     assert.ok(result.se.seTax > 11_000);
     assert.ok(result.qbiDeduction > 0);
-    assert.equal(result.quarterly, Math.round((result.remaining / 4) * 100) / 100);
+    assert.equal(result.se.seTax, 11_303.64);
+    assert.equal(result.qbiDeduction, 11_649.64);
+    assert.equal(result.totalTax, 16_647.46);
+  });
+
+  it("keeps a phased QBI deduction above the threshold and names the next due date", () => {
+    const phased = estimateFederalTax({
+      filingStatus: "single",
+      netProfit: 250_000,
+      applyQbi: true,
+      materiallyParticipates: true,
+      asOf: "2026-12-21",
+    });
+    assert.ok(phased.qbiDeduction > 0);
+    assert.equal(phased.nextDueDate, "2027-01-15");
+    assert.equal(phased.installmentsLeft, 1);
+    const california = estimateFederalTax({
+      filingStatus: "single",
+      netProfit: 80_000,
+      applyQbi: true,
+      stateCode: "CA",
+      asOf: "2026-12-21",
+    });
+    assert.ok(california.stateTax > 0);
   });
 });
 
@@ -122,6 +145,40 @@ describe("other niche calculators", () => {
     assert.equal(result.transactionFee, 2.99);
     assert.ok(result.processingFee > 1);
     assert.ok(result.profit < 40);
+    const capped = calculateEtsy({
+      itemPrice: 800,
+      shippingCharged: 40,
+      salesTax: 0,
+      cogs: 0,
+      shippingCost: 0,
+      offsiteAdsRate: 0.15,
+      includeListingFee: false,
+    });
+    assert.equal(capped.offsiteAdsFee, 100);
+    const japan = calculateEtsy({
+      itemPrice: 40,
+      shippingCharged: 6,
+      salesTax: 3,
+      cogs: 12,
+      shippingCost: 5.5,
+      offsiteAdsRate: 0,
+      includeListingFee: true,
+      shopId: "jp",
+    });
+    assert.equal(japan.processingFee, 3.24);
+    const britain = calculateEtsy({
+      itemPrice: 40,
+      shippingCharged: 6,
+      salesTax: 3,
+      cogs: 12,
+      shippingCost: 5.5,
+      offsiteAdsRate: 0,
+      includeListingFee: true,
+      shopId: "gb",
+      processingFixed: 0.27,
+    });
+    assert.equal(britain.processingFee, 2.23);
+    assert.equal(britain.regulatoryFee, 0.22);
   });
 
   it("splits 2026 mileage across the July rate change", () => {
@@ -179,6 +236,18 @@ describe("other niche calculators", () => {
       billableShare: 0.6,
     });
     assert.ok(result.hourly !== null && result.hourly > 80);
+    const solved = solveFreelanceRate({
+      filingStatus: "single",
+      takeHomeGoal: 80_000,
+      annualExpenses: 8_000,
+      healthInsurance: 0,
+      retirementContribution: 0,
+      weeksWorked: 46,
+      hoursPerWeek: 40,
+      billableShare: 0.6,
+    });
+    assert.ok(solved.takeHome >= 79_990);
+    assert.ok(solved.hourly !== null && solved.hourly > 80);
   });
 
   it("prices a digital Etsy download and a token comparison", () => {

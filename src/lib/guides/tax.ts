@@ -13,8 +13,8 @@ export const taxGuide = {
         "First choose a filing status. The 15.3% self-employment rate does not change with filing status. The standard deduction, income-tax brackets, and Additional Medicare Tax threshold do change. Single and married filing separately use a $16,100 standard deduction in 2026. Head of household uses $24,150. Married filing jointly uses $32,200.",
         "Second, enter net profit. The estimator multiplies that profit by 92.35%. Schedule SE uses that factor because the employer share of FICA is not treated as wages. If the result is under $400, self-employment tax is generally not due. At or above $400, Social Security tax is 12.4% of those net earnings. That Social Security piece stops at the 2026 wage base of $184,500. W-2 Social Security wages use up part of that base first. Medicare tax is 2.9% of net earnings. Medicare has no wage-base cap.",
         "Third, the page adds the 0.9% Additional Medicare Tax when earnings pass the threshold. The threshold is $200,000 for single or head of household. It is $250,000 for joint filers. It is $125,000 for married filing separately. Half of the regular self-employment tax then reduces adjusted gross income. The extra 0.9% is not part of that half.",
-        "Fourth, the page figures federal income tax after the standard deduction. Leave the QBI option on if you want a simplified qualified business income deduction. For 2026 that deduction is generally 20% of qualified business income. It is also limited to 20% of taxable income before the deduction. This simple version applies only at or below the 2026 threshold. That line is $201,750 for most filers. It is $201,775 for married filing separately. It is $403,500 for joint returns. Above that line, the calculator marks the deduction as limited.",
-        "Fifth, an optional state rate applies as a flat percentage after the standard deduction. That is a planning shortcut. Real state returns have their own brackets and deductions. The page then subtracts withholding and estimated payments already made. The remainder is the amount still to cover. Dividing that remainder by four is a simple quarterly figure. It is not the IRS safe-harbor test. That test also looks at 90% of this year’s tax. It looks at 100% of last year’s tax, or 110% if last year’s income was high.",
+        "Fourth, the page figures federal income tax after the standard deduction. Leave the QBI option on if the business qualifies. For 2026 that deduction is generally 20% of qualified business income, limited to 20% of taxable income before the deduction. Above the threshold, the wage and property limit phases in, and a specified service business loses the deduction across that range. The threshold is $201,750 for most filers, $201,775 for married filing separately, and $403,500 for joint returns. Health insurance, a retirement contribution, and qualified tips can also reduce the income-tax bill. Tips do not reduce self-employment tax.",
+        "Fifth, choose a state. The page uses that state’s 2026 brackets and the deductions listed for this estimate. Local tax and several high-income phaseouts are left out. A flat rate is still available. The page then subtracts withholding and estimated payments already made. The headline is the safe-harbor amount for the next due date, split across the estimated-tax dates still ahead. As of 21 December 2026, that date is 15 January 2027.",
       ],
     },
     {
@@ -28,7 +28,7 @@ export const taxGuide = {
     {
       heading: "What the number leaves out",
       paragraphs: [
-        "This is a federal planning estimate for a straightforward Schedule C business. It does not prepare Schedule SE, Form 1040-ES, or a state return. It does not model itemized deductions, tax credits, or health insurance deductions. It also skips SEP or solo 401(k) contributions, depreciation, and the QBI wage limit. Quarterly due dates for 2026 are generally April 15, June 15, September 15, and January 15, 2027. A date can move when it falls on a weekend or holiday.",
+        "This is a planning estimate for a straightforward Schedule C business. It does not prepare Schedule SE, Form 1040-ES, or a state return. It does not model itemized deductions or tax credits. State figures use the published 2026 schedules and leave out local tax. Quarterly due dates for 2026 are generally April 15, June 15, September 15, and January 15, 2027. A date can move when it falls on a weekend or holiday.",
         "Use the result to decide how much of each client payment to move into a tax account. Use a tax professional or IRS forms when you file. Figures follow IRS self-employment tax rules. They also follow the 2026 Form 1040-ES standard deductions. Brackets and QBI thresholds come from Revenue Procedure 2025-32.",
       ],
     },
@@ -56,7 +56,7 @@ export const taxGuide = {
     },
     {
       q: "Why did the QBI deduction show as limited?",
-      a: "Above the 2026 threshold, the deduction can depend on wages, property, and the type of work. Those facts are not on this form, so the page does not invent a deduction.",
+      a: "Above the 2026 threshold, the deduction depends on wages, property, and whether the work is a specified service. Enter those facts. A sole proprietor with no employees and no qualified property can see the deduction fall to the $400 minimum, or to zero for a specified service business.",
     },
   ],
 };

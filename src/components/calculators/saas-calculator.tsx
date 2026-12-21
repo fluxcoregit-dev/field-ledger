@@ -16,6 +16,8 @@ export function SaasCalculator() {
   const [startingCustomers, setStartingCustomers] = useState("100");
   const [lostCustomers, setLostCustomers] = useState("8");
   const [newCustomers, setNewCustomers] = useState("20");
+  const [margin, setMargin] = useState("80");
+  const [cac, setCac] = useState("0");
 
   const result = useMemo(
     () =>
@@ -28,8 +30,10 @@ export function SaasCalculator() {
         startingCustomers: parseAmount(startingCustomers),
         lostCustomers: parseAmount(lostCustomers),
         newCustomers: parseAmount(newCustomers),
+        grossMargin: parseAmount(margin) / 100,
+        cac: parseAmount(cac),
       }),
-    [startingMrr, newMrr, expansionMrr, contractionMrr, churnedMrr, startingCustomers, lostCustomers, newCustomers],
+    [startingMrr, newMrr, expansionMrr, contractionMrr, churnedMrr, startingCustomers, lostCustomers, newCustomers, margin, cac],
   );
 
   return (
@@ -43,6 +47,8 @@ export function SaasCalculator() {
         <NumberField id="start-cust" label="Customers at start" value={startingCustomers} onChange={setStartingCustomers} />
         <NumberField id="lost-cust" label="Customers lost" value={lostCustomers} onChange={setLostCustomers} />
         <NumberField id="new-cust" label="New customers" value={newCustomers} onChange={setNewCustomers} />
+        <NumberField id="margin" label="Gross margin" suffix="%" value={margin} onChange={setMargin} />
+        <NumberField id="cac" label="Customer acquisition cost" prefix="$" value={cac} onChange={setCac} />
       </form>
       <ResultPanel positive={result.netNewMrr > 0} badge="Net Advantage">
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Ending MRR</p>
@@ -61,6 +67,10 @@ export function SaasCalculator() {
           <ResultRow label="Net revenue retention" value={pct(result.nrr ?? 0)} emphasize />
           <ResultRow label="Average revenue per account" value={money(result.arpa ?? 0)} />
           <ResultRow label="Simple lifetime value" value={money(result.simpleLtv ?? 0)} />
+          <ResultRow label="Lifetime value after gross margin" value={money(result.marginLtv ?? 0)} />
+          <ResultRow label="CAC payback" value={result.cacPaybackMonths === null ? "Enter CAC" : `${result.cacPaybackMonths.toFixed(1)} months`} emphasize />
+          <p className="pt-2 text-xs leading-5 text-muted-foreground">{result.churnBenchmark}</p>
+          <p className="text-xs leading-5 text-muted-foreground">{result.nrrBenchmark}</p>
         </div>
       </ResultPanel>
     </div>

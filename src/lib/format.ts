@@ -12,6 +12,12 @@ export function moneyExact(value: number): string {
   return money(value, 2);
 }
 
+export function moneyPrecise(value: number): string {
+  if (!Number.isFinite(value)) value = 0;
+  const digits = Math.abs(value) > 0 && Math.abs(value) < 0.01 ? 4 : 2;
+  return money(value, digits);
+}
+
 export function pct(value: number, digits = 1): string {
   if (!Number.isFinite(value)) value = 0;
   return `${(value * 100).toFixed(digits)}%`;
