@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { formatCurrencyInput, parseAmount, sanitizeAmountInput } from "@/lib/format";
 
@@ -45,7 +45,7 @@ export function NumberField({
                 key={preset.value}
                 type="button"
                 onClick={() => onChange(preset.value)}
-                className={`rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium leading-none tabular-nums transition-transform active:scale-[0.98] ${
+                className={`inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border px-2.5 font-mono text-xs font-medium leading-none tabular-nums transition-transform active:scale-[0.98] ${
                   value === preset.value
                     ? "border-stone-900 bg-stone-900 text-white"
                     : "border-stone-300 bg-white text-stone-700 hover:border-stone-900"
@@ -147,7 +147,7 @@ export function PresetButtons({
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`min-h-9 rounded-md border px-2.5 font-mono text-[15px] font-medium leading-none tabular-nums transition-transform active:scale-[0.98] ${
+            className={`min-h-10 rounded-md border px-2.5 font-mono text-[15px] font-medium leading-none tabular-nums transition-transform active:scale-[0.98] ${
               value === option.value ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 bg-white"
             }`}
           >
@@ -156,6 +156,19 @@ export function PresetButtons({
         ))}
       </div>
     </div>
+  );
+}
+
+export function MoreFields({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group rounded-md border border-stone-200 bg-[#faf9f6] sm:col-span-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 font-sans text-sm font-semibold leading-[1.4] text-foreground marker:content-none [&::-webkit-details-marker]:hidden">
+        <span>{title}</span>
+        <span className="font-mono text-xs font-medium text-muted-foreground group-open:hidden">Show</span>
+        <span className="hidden font-mono text-xs font-medium text-muted-foreground group-open:inline">Hide</span>
+      </summary>
+      <div className="grid gap-4 border-t border-stone-200 p-3 sm:grid-cols-2 sm:p-4">{children}</div>
+    </details>
   );
 }
 
@@ -197,34 +210,39 @@ export function BreakdownBar({
   taxLabel?: string;
   feeLabel?: string;
 }) {
-  const netShare = Math.max(0, net);
-  const taxShare = Math.max(0, taxes);
-  const feeShare = Math.max(0, fees);
-  const total = netShare + taxShare + feeShare;
-  const netPct = share(netShare, total);
-  const taxPct = share(taxShare, total);
-  const feePct = total > 0 ? Math.max(0, 100 - netPct - taxPct) : 0;
+  const parts = [
+    { key: "net", value: Math.max(0, net), label: netLabel, color: "bg-[#0F5132]" },
+    { key: "tax", value: Math.max(0, taxes), label: taxLabel, color: "bg-amber-600" },
+    { key: "fee", value: Math.max(0, fees), label: feeLabel, color: "bg-stone-400" },
+  ].filter((part) => part.value > 0);
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  const labeled = parts.map((part, index) => {
+    const pctValue = index === parts.length - 1 && total > 0
+      ? Math.max(0, 100 - parts.slice(0, -1).reduce((sum, item) => sum + share(item.value, total), 0))
+      : share(part.value, total);
+    return { ...part, pctValue };
+  });
+
+  if (labeled.length === 0) return null;
 
   return (
     <div className="mt-4">
-      <div className="flex h-[10px] overflow-hidden rounded-sm bg-[#f3f2ee]" role="img" aria-label="Split of net take-home, taxes and deductions, and fees">
-        <span className="h-full bg-[#0F5132] transition-all duration-300 ease-out" style={{ width: `${netPct}%` }} />
-        <span className="h-full bg-amber-600 transition-all duration-300 ease-out" style={{ width: `${taxPct}%` }} />
-        <span className="h-full bg-stone-400 transition-all duration-300 ease-out" style={{ width: `${feePct}%` }} />
+      <div
+        className="flex h-[10px] overflow-hidden rounded-sm bg-[#f3f2ee]"
+        role="img"
+        aria-label={labeled.map((part) => `${part.label} ${part.pctValue.toFixed(0)}%`).join(", ")}
+      >
+        {labeled.map((part) => (
+          <span key={part.key} className={`h-full ${part.color} transition-all duration-300 ease-out`} style={{ width: `${part.pctValue}%` }} />
+        ))}
       </div>
       <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] tabular-nums text-muted-foreground">
-        <span>
-          <span className="mr-1 inline-block size-1.5 rounded-sm bg-[#0F5132]" />
-          {netLabel} {netPct.toFixed(0)}%
-        </span>
-        <span>
-          <span className="mr-1 inline-block size-1.5 rounded-sm bg-amber-600" />
-          {taxLabel} {taxPct.toFixed(0)}%
-        </span>
-        <span>
-          <span className="mr-1 inline-block size-1.5 rounded-sm bg-stone-400" />
-          {feeLabel} {feePct.toFixed(0)}%
-        </span>
+        {labeled.map((part) => (
+          <span key={part.key}>
+            <span className={`mr-1 inline-block size-1.5 rounded-sm ${part.color}`} />
+            {part.label} {part.pctValue.toFixed(0)}%
+          </span>
+        ))}
       </p>
     </div>
   );

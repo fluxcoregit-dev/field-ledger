@@ -236,6 +236,12 @@ a:focus-visible .brand-accent {
   align-self: start;
 }
 
+@media (max-width: 1023px) {
+  .calculator-shell {
+    padding-bottom: 5.5rem;
+  }
+}
+
 @media (min-width: 1024px) {
   .calculator-shell aside {
     position: sticky;

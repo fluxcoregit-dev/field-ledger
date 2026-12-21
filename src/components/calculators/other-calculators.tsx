@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BreakdownBar, NumberField, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
+import { BreakdownBar, MoreFields, NumberField, ResultRow, ResultSection, SelectField, parseAmount } from "@/components/fields";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { compareOffers, rideshareNet, sCorpSavings, solveFreelanceRate } from "@/lib/calculators/compare";
@@ -85,17 +85,19 @@ export function OfferCalculator() {
       <form className="grid content-start items-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <SelectField id="offer-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="salary" label="W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
-        <NumberField id="health-benefit" label="W-2 health insurance paid by the employer" prefix="$" value={healthBenefit} onChange={setHealthBenefit} hint="Counted as a benefit, not as cash you can spend." />
-        <NumberField id="match" label="W-2 retirement match" prefix="$" value={match} onChange={setMatch} />
-        <NumberField id="benefits" label="Other W-2 benefits" prefix="$" value={benefits} onChange={setBenefits} />
         <NumberField id="contract" label="1099 contract pay if you work all 52 weeks" prefix="$" value={contract} onChange={setContract} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="unpaid" label="Unpaid weeks off on the contract" value={unpaid} onChange={setUnpaid} hint="Contract pay is reduced for weeks you would not bill." />
-        <NumberField id="hours-week" label="Hours per week" value={hours} onChange={setHours} />
         <NumberField id="expenses" label="Contractor business expenses" prefix="$" value={expenses} onChange={setExpenses} />
-        <NumberField id="contractor-health" label="Health insurance the contractor pays" prefix="$" value={health} onChange={setHealth} />
         <SelectField id="offer-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
         {stateCode === "FLAT" ? <NumberField id="offer-flat" label="Flat state tax rate" suffix="%" value={stateRate} onChange={setStateRate} /> : null}
-        <SelectField id="offer-sstb" label="Specified service contract" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
+        <MoreFields title="Benefits, hours, and health insurance">
+          <NumberField id="health-benefit" label="W-2 health insurance paid by the employer" prefix="$" value={healthBenefit} onChange={setHealthBenefit} hint="Counted as a benefit, not as cash you can spend." />
+          <NumberField id="match" label="W-2 retirement match" prefix="$" value={match} onChange={setMatch} />
+          <NumberField id="benefits" label="Other W-2 benefits" prefix="$" value={benefits} onChange={setBenefits} />
+          <NumberField id="hours-week" label="Hours per week" value={hours} onChange={setHours} />
+          <NumberField id="contractor-health" label="Health insurance the contractor pays" prefix="$" value={health} onChange={setHealth} />
+          <SelectField id="offer-sstb" label="Specified service contract" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
+        </MoreFields>
       </form>
       <ResultPanel positive={contractorAhead} badge="Net Advantage">
         <p data-result-kicker="" className={`font-sans text-sm font-semibold leading-[1.4] ${contractorAhead ? "text-[#0F5132]" : w2Ahead ? "text-amber-800" : "text-muted-foreground"}`}>
@@ -187,16 +189,18 @@ export function RideshareCalculator() {
         <NumberField id="app-one-fee" label="App 1 platform service fee" suffix="%" value={appOneFee} onChange={setAppOneFee} />
         <NumberField id="app-one-tips" label="App 1 tips" prefix="$" value={appOneTips} onChange={setAppOneTips} />
         <NumberField id="app-two-gross" label="App 2 fares before tips" prefix="$" value={appTwoGross} onChange={setAppTwoGross} hint="Leave 0 if you drove for only one app." />
-        <NumberField id="app-two-fee" label="App 2 platform service fee" suffix="%" value={appTwoFee} onChange={setAppTwoFee} />
-        <NumberField id="app-two-tips" label="App 2 tips" prefix="$" value={appTwoTips} onChange={setAppTwoTips} />
         <NumberField id="h1" label="Business miles, Jan–Jun" value={h1} onChange={setH1} hint="2026 rate: 72.5 cents." />
         <NumberField id="h2" label="Business miles, Jul–Dec" value={h2} onChange={setH2} hint="2026 rate: 76 cents." />
-        <NumberField id="deadhead" label="Deadhead miles" value={deadhead} onChange={setDeadhead} hint="Miles without a passenger. Counted at the July–December rate unless you split them yourself." />
-        <NumberField id="fuel" label="Fuel paid" prefix="$" value={fuel} onChange={setFuel} hint="Cash cost. The mileage amount is the economic vehicle cost." />
-        <NumberField id="ride-other" label="Other business expenses" prefix="$" value={other} onChange={setOther} hint="Phone share, tolls, and parking." />
-        <NumberField id="hours" label="Hours worked" value={hours} onChange={setHours} />
         <SelectField id="ride-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
         {stateCode === "FLAT" ? <NumberField id="ride-flat" label="Flat state tax rate" suffix="%" value={stateRate} onChange={setStateRate} /> : null}
+        <MoreFields title="Second app fees, fuel, and hours">
+          <NumberField id="app-two-fee" label="App 2 platform service fee" suffix="%" value={appTwoFee} onChange={setAppTwoFee} />
+          <NumberField id="app-two-tips" label="App 2 tips" prefix="$" value={appTwoTips} onChange={setAppTwoTips} />
+          <NumberField id="deadhead" label="Deadhead miles" value={deadhead} onChange={setDeadhead} hint="Miles without a passenger. Counted at the July–December rate unless you split them yourself." />
+          <NumberField id="fuel" label="Fuel paid" prefix="$" value={fuel} onChange={setFuel} hint="Cash cost. The mileage amount is the economic vehicle cost." />
+          <NumberField id="ride-other" label="Other business expenses" prefix="$" value={other} onChange={setOther} hint="Phone share, tolls, and parking." />
+          <NumberField id="hours" label="Hours worked" value={hours} onChange={setHours} />
+        </MoreFields>
       </form>
       <ResultPanel positive={result.afterTax > 0} badge="Profitable">
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Cash left after fuel, other costs, and estimated tax</p>
@@ -262,13 +266,15 @@ export function RateCalculator() {
         <SelectField id="rate-status" label="Filing status" value={status} onChange={(value) => setStatus(value as FilingStatus)} options={statuses} />
         <NumberField id="goal" label="Take-home goal" prefix="$" value={goal} onChange={setGoal} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="rate-exp" label="Annual business expenses" prefix="$" value={expenses} onChange={setExpenses} />
-        <NumberField id="rate-health" label="Health insurance you pay" prefix="$" value={health} onChange={setHealth} />
-        <NumberField id="rate-retirement" label="Retirement contribution" prefix="$" value={retirement} onChange={setRetirement} />
         <SelectField id="rate-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
-        <SelectField id="rate-sstb" label="Specified service business" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
         <NumberField id="weeks" label="Weeks worked" value={weeks} onChange={setWeeks} />
         <NumberField id="week-hours" label="Hours available per week" value={hours} onChange={setHours} presets={[{ value: "20", label: "20 hrs" }, { value: "40", label: "40 hrs" }]} />
         <NumberField id="billable" label="Share of hours that are billable" suffix="%" value={billable} onChange={setBillable} slider={{ min: 20, max: 90, step: 1 }} />
+        <MoreFields title="Health insurance, retirement, and QBI">
+          <NumberField id="rate-health" label="Health insurance you pay" prefix="$" value={health} onChange={setHealth} />
+          <NumberField id="rate-retirement" label="Retirement contribution" prefix="$" value={retirement} onChange={setRetirement} />
+          <SelectField id="rate-sstb" label="Specified service business" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
+        </MoreFields>
       </form>
       <ResultPanel>
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Hourly rate to charge</p>
@@ -331,11 +337,13 @@ export function ScorpCalculator() {
         <NumberField id="scorp-profit" label="Business profit before owner pay" prefix="$" value={profit} onChange={setProfit} presets={[{ value: "80000", label: "$80k" }, { value: "120000", label: "$120k" }, { value: "160000", label: "$160k" }]} />
         <NumberField id="scorp-salary" label="Reasonable W-2 salary" prefix="$" value={salary} onChange={setSalary} presets={[{ value: "60000", label: "$60k" }, { value: "70000", label: "$70k" }, { value: "90000", label: "$90k" }]} />
         <NumberField id="scorp-cost" label="Extra payroll and filing cost" prefix="$" value={cost} onChange={setCost} />
-        <NumberField id="scorp-suta" label="State unemployment tax" prefix="$" value={suta} onChange={setSuta} hint="Optional. Federal unemployment tax on the owner is included as $42 when a salary is paid." />
-        <NumberField id="scorp-market" label="Market salary for this work, full time" prefix="$" value={market} onChange={setMarket} hint="Enter a salary you can support, such as a published wage for the role. The page scales it to the hours below." />
-        <NumberField id="scorp-hours" label="Owner hours per week" value={ownerHours} onChange={setOwnerHours} />
         <SelectField id="scorp-state" label="State" value={stateCode} onChange={setStateCode} options={STATE_OPTIONS} />
-        <SelectField id="scorp-sstb" label="Specified service business" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
+        <MoreFields title="Unemployment tax, market salary, and QBI">
+          <NumberField id="scorp-suta" label="State unemployment tax" prefix="$" value={suta} onChange={setSuta} hint="Optional. Federal unemployment tax on the owner is included as $42 when a salary is paid." />
+          <NumberField id="scorp-market" label="Market salary for this work, full time" prefix="$" value={market} onChange={setMarket} hint="Enter a salary you can support, such as a published wage for the role. The page scales it to the hours below." />
+          <NumberField id="scorp-hours" label="Owner hours per week" value={ownerHours} onChange={setOwnerHours} />
+          <SelectField id="scorp-sstb" label="Specified service business" value={sstb} onChange={setSstb} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]} />
+        </MoreFields>
       </form>
       <ResultPanel positive={result.estimatedSavings > 0} badge="Net Advantage">
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">After-tax cash, S corp minus sole proprietor</p>
@@ -398,9 +406,6 @@ export function EtsyCalculator() {
         <NumberField id="sales-tax" label="Sales tax collected" prefix="$" value={tax} onChange={setTax} hint="Payment processing applies to the total including sales tax. For a US seller, the 6.5% transaction fee does not." />
         <NumberField id="cogs" label="Cost of goods" prefix="$" value={cogs} onChange={setCogs} />
         <NumberField id="ship-cost" label="Actual shipping cost" prefix="$" value={shipCost} onChange={setShipCost} />
-        <NumberField id="ads" label="Offsite Ads fee, if this sale was attributed" suffix="%" value={ads} onChange={setAds} hint="Use 15% or 12% only when the order came from an Offsite Ad. The fee stops at $100." slider={{ min: 0, max: 15, step: 1 }} />
-        <NumberField id="etsy-ads" label="Etsy Ads cost on this order" prefix="$" value={etsyAds} onChange={setEtsyAds} />
-        <NumberField id="extra-units" label="Extra units on this order" value={extra} onChange={setExtra} hint="Each extra unit adds a $0.20 listing fee when the listing renews." />
         <SelectField
           id="shop"
           label="Shop bank-account country"
@@ -421,16 +426,21 @@ export function EtsyCalculator() {
           hint={shop.fixedCurrency === "USD" ? `Etsy publishes ${shop.processingRate * 100}% plus $${shop.processingFixed.toFixed(2)} for this shop.` : `Etsy publishes ${shop.processingRate * 100}% plus ${shop.processingFixed} ${shop.fixedCurrency}. Enter that flat fee after converting it into the currency of this order.`}
         />
         <SelectField id="conversion" label="Currency conversion, 2.5%" value={conversion} onChange={setConversion} options={[{ value: "no", label: "No" }, { value: "yes", label: "Yes, listing currency differs from the payment account" }]} />
-        <SelectField
-          id="listing"
-          label="Include the $0.20 listing fee"
-          value={listing}
-          onChange={setListing}
-          options={[
-            { value: "yes", label: "Yes" },
-            { value: "no", label: "No" },
-          ]}
-        />
+        <MoreFields title="Ads, extra units, and fee options">
+          <NumberField id="ads" label="Offsite Ads fee, if this sale was attributed" suffix="%" value={ads} onChange={setAds} hint="Use 15% or 12% only when the order came from an Offsite Ad. The fee stops at $100." slider={{ min: 0, max: 15, step: 1 }} />
+          <NumberField id="etsy-ads" label="Etsy Ads cost on this order" prefix="$" value={etsyAds} onChange={setEtsyAds} />
+          <NumberField id="extra-units" label="Extra units on this order" value={extra} onChange={setExtra} hint="Each extra unit adds a $0.20 listing fee when the listing renews." />
+          <SelectField
+            id="listing"
+            label="Include the $0.20 listing fee"
+            value={listing}
+            onChange={setListing}
+            options={[
+              { value: "yes", label: "Yes" },
+              { value: "no", label: "No" },
+            ]}
+          />
+        </MoreFields>
       </form>
       <ResultPanel positive={result.profit > 0} badge="Profitable">
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Profit on this order</p>

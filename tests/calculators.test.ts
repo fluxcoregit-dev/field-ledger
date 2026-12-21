@@ -8,7 +8,7 @@ import { doordashNet, etsyDigitalProfit, tokenCost } from "../src/lib/calculator
 import { mileageDeduction } from "../src/lib/calculators/mileage";
 import { calculateSaas } from "../src/lib/calculators/saas";
 import { estimateFederalTax, incomeTax, selfEmploymentTax } from "../src/lib/tax-2026";
-import { formatCurrencyInput, parseAmount, sanitizeAmountInput, wholeDollars } from "../src/lib/format";
+import { formatCurrencyInput, moneyPrecise, parseAmount, sanitizeAmountInput, wholeDollars } from "../src/lib/format";
 
 describe("2026 self-employment tax", () => {
   it("matches the Schedule SE example for $80,000 of profit", () => {
@@ -355,5 +355,12 @@ describe("amount parsing", () => {
     assert.equal(formatCurrencyInput("120000"), "120,000");
     assert.equal(formatCurrencyInput(""), "");
     assert.equal(wholeDollars(6885.4), 6885);
+  });
+
+  it("keeps a per-request cost that is not a whole cent", () => {
+    assert.equal(moneyPrecise(0.014), "$0.0140");
+    assert.equal(moneyPrecise(0.007), "$0.0070");
+    assert.equal(moneyPrecise(0.03), "$0.03");
+    assert.equal(moneyPrecise(2.8), "$2.80");
   });
 });

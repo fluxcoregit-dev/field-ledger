@@ -14,8 +14,9 @@ export function moneyExact(value: number): string {
 
 export function moneyPrecise(value: number): string {
   if (!Number.isFinite(value)) value = 0;
-  const digits = Math.abs(value) > 0 && Math.abs(value) < 0.01 ? 4 : 2;
-  return money(value, digits);
+  const roundedToCents = Math.round(value * 100) / 100;
+  const needsMoreDigits = Math.abs(value) > 0 && Math.abs(value - roundedToCents) >= 0.00005;
+  return money(value, needsMoreDigits ? 4 : 2);
 }
 
 export function pct(value: number, digits = 1): string {

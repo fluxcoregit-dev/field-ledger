@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BreakdownBar, NumberField, ResultRow, parseAmount } from "@/components/fields";
+import { BreakdownBar, MoreFields, NumberField, ResultRow, parseAmount } from "@/components/fields";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { calculateSaas } from "@/lib/calculators/saas";
@@ -41,21 +41,23 @@ export function SaasCalculator() {
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="start-mrr" label="Starting MRR" prefix="$" value={startingMrr} onChange={setStartingMrr} presets={[{ value: "5000", label: "$5k" }, { value: "10000", label: "$10k" }, { value: "25000", label: "$25k" }]} />
         <NumberField id="new-mrr" label="New MRR" prefix="$" value={newMrr} onChange={setNewMrr} />
-        <NumberField id="exp-mrr" label="Expansion MRR" prefix="$" value={expansionMrr} onChange={setExpansionMrr} hint="Upgrades and seat adds from customers you already had." />
-        <NumberField id="con-mrr" label="Contraction MRR" prefix="$" value={contractionMrr} onChange={setContractionMrr} hint="Downgrades. Enter as a positive number." />
         <NumberField id="churn-mrr" label="Churned MRR" prefix="$" value={churnedMrr} onChange={setChurnedMrr} />
         <NumberField id="start-cust" label="Customers at start" value={startingCustomers} onChange={setStartingCustomers} />
         <NumberField id="lost-cust" label="Customers lost" value={lostCustomers} onChange={setLostCustomers} />
-        <NumberField id="new-cust" label="New customers" value={newCustomers} onChange={setNewCustomers} />
-        <NumberField id="margin" label="Gross margin" suffix="%" value={margin} onChange={setMargin} />
-        <NumberField id="cac" label="Customer acquisition cost" prefix="$" value={cac} onChange={setCac} />
+        <MoreFields title="Expansion, margin, and acquisition cost">
+          <NumberField id="exp-mrr" label="Expansion MRR" prefix="$" value={expansionMrr} onChange={setExpansionMrr} hint="Upgrades and seat adds from customers you already had." />
+          <NumberField id="con-mrr" label="Contraction MRR" prefix="$" value={contractionMrr} onChange={setContractionMrr} hint="Downgrades. Enter as a positive number." />
+          <NumberField id="new-cust" label="New customers" value={newCustomers} onChange={setNewCustomers} />
+          <NumberField id="margin" label="Gross margin" suffix="%" value={margin} onChange={setMargin} />
+          <NumberField id="cac" label="Customer acquisition cost" prefix="$" value={cac} onChange={setCac} />
+        </MoreFields>
       </form>
       <ResultPanel positive={result.netNewMrr > 0} badge="Net Advantage">
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Ending MRR</p>
         <p data-result-hero="" className="font-mono text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#0F5132] md:text-4xl">
           <AnimatedCurrency value={result.endingMrr} />
         </p>
-        <BreakdownBar net={result.endingMrr} taxes={parseAmount(churnedMrr) + parseAmount(contractionMrr)} fees={0} netLabel="Ending MRR" taxLabel="Churn and contraction" feeLabel="Platform/SE fees" />
+        <BreakdownBar net={result.endingMrr} taxes={parseAmount(churnedMrr) + parseAmount(contractionMrr)} fees={0} netLabel="Ending MRR" taxLabel="Churn and contraction" feeLabel="Other" />
         <div className="mt-4">
           <ResultRow label="ARR run rate" value={money(result.arr)} />
           <ResultRow label="Net new MRR" value={money(result.netNewMrr)} />

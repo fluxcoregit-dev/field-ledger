@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BreakdownBar, NumberField, ResultRow, parseAmount } from "@/components/fields";
+import { BreakdownBar, MoreFields, NumberField, ResultRow, parseAmount } from "@/components/fields";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { calculateAirbnb } from "@/lib/calculators/airbnb";
@@ -69,28 +69,30 @@ export function AirbnbCalculator() {
       <form className="grid content-start gap-4 rounded-md border border-stone-300 bg-white p-4 sm:grid-cols-2 sm:p-6" onSubmit={(e) => e.preventDefault()}>
         <NumberField id="price" label="Purchase price" prefix="$" value={price} onChange={setPrice} />
         <NumberField id="down" label="Down payment" suffix="%" value={down} onChange={setDown} />
-        <NumberField id="closing" label="Closing costs" prefix="$" value={closing} onChange={setClosing} />
-        <NumberField id="furnishing" label="Furnishing and setup" prefix="$" value={furnishing} onChange={setFurnishing} />
         <NumberField id="rate" label="Mortgage rate" suffix="%" value={rate} onChange={setRate} hint="Default 7.15% is the Freddie Mac 30-year average on 17 December 2026. An investment loan is often higher." />
-        <NumberField id="years" label="Loan term" suffix="years" value={years} onChange={setYears} />
         <NumberField id="nightly" label="Average nightly rate" prefix="$" value={nightly} onChange={setNightly} slider={{ min: 50, max: 600, step: 5 }} presets={[{ value: "150", label: "$150" }, { value: "220", label: "$220" }, { value: "300", label: "$300" }]} />
         <NumberField id="occ" label="Shoulder-season occupancy" suffix="%" value={occupancy} onChange={setOccupancy} hint="Used for the whole year when peak nights are 0. This page does not pull local listing comps." slider={{ min: 20, max: 90, step: 1 }} />
-        <NumberField id="peak-nights" label="Peak-season nights" value={peakNights} onChange={setPeakNights} hint="Leave 0 to use one occupancy and one nightly rate for the year." />
-        <NumberField id="peak-rate" label="Peak nightly rate" prefix="$" value={peakRate} onChange={setPeakRate} />
-        <NumberField id="peak-occ" label="Peak occupancy" suffix="%" value={peakOcc} onChange={setPeakOcc} />
-        <NumberField id="basis" label="Building basis for depreciation" prefix="$" value={basis} onChange={setBasis} hint="Depreciation uses this basis divided by 27.5 years. Land is not depreciated." />
-        <NumberField id="stay" label="Average stay" suffix="nights" value={stay} onChange={setStay} />
-        <NumberField id="clean-fee" label="Cleaning fee charged" prefix="$" value={cleanFee} onChange={setCleanFee} />
-        <NumberField id="clean-cost" label="Cleaning cost per turn" prefix="$" value={cleanCost} onChange={setCleanCost} />
         <NumberField id="host" label="Host fee" suffix="%" value={hostFee} onChange={setHostFee} hint="15.5% is the host-only fee many US hosts now pay. Use 3% if you are still on a split fee." />
-        <NumberField id="mgmt" label="Management" suffix="%" value={mgmt} onChange={setMgmt} />
-        <NumberField id="maint" label="Maintenance reserve" suffix="%" value={maint} onChange={setMaint} />
-        <NumberField id="supplies" label="Supplies" suffix="%" value={supplies} onChange={setSupplies} />
         <NumberField id="ptax" label="Property tax per year" prefix="$" value={tax} onChange={setTax} />
         <NumberField id="ins" label="Insurance per year" prefix="$" value={insurance} onChange={setInsurance} />
-        <NumberField id="util" label="Utilities per month" prefix="$" value={utilities} onChange={setUtilities} />
-        <NumberField id="hoa" label="HOA per month" prefix="$" value={hoa} onChange={setHoa} />
-        <NumberField id="other" label="Other annual costs" prefix="$" value={other} onChange={setOther} />
+        <MoreFields title="Purchase costs, peak season, and operating details">
+          <NumberField id="closing" label="Closing costs" prefix="$" value={closing} onChange={setClosing} />
+          <NumberField id="furnishing" label="Furnishing and setup" prefix="$" value={furnishing} onChange={setFurnishing} />
+          <NumberField id="years" label="Loan term" suffix="years" value={years} onChange={setYears} />
+          <NumberField id="peak-nights" label="Peak-season nights" value={peakNights} onChange={setPeakNights} hint="Leave 0 to use one occupancy and one nightly rate for the year." />
+          <NumberField id="peak-rate" label="Peak nightly rate" prefix="$" value={peakRate} onChange={setPeakRate} />
+          <NumberField id="peak-occ" label="Peak occupancy" suffix="%" value={peakOcc} onChange={setPeakOcc} />
+          <NumberField id="basis" label="Building basis for depreciation" prefix="$" value={basis} onChange={setBasis} hint="Depreciation uses this basis divided by 27.5 years. Land is not depreciated." />
+          <NumberField id="stay" label="Average stay" suffix="nights" value={stay} onChange={setStay} />
+          <NumberField id="clean-fee" label="Cleaning fee charged" prefix="$" value={cleanFee} onChange={setCleanFee} />
+          <NumberField id="clean-cost" label="Cleaning cost per turn" prefix="$" value={cleanCost} onChange={setCleanCost} />
+          <NumberField id="mgmt" label="Management" suffix="%" value={mgmt} onChange={setMgmt} />
+          <NumberField id="maint" label="Maintenance reserve" suffix="%" value={maint} onChange={setMaint} />
+          <NumberField id="supplies" label="Supplies" suffix="%" value={supplies} onChange={setSupplies} />
+          <NumberField id="util" label="Utilities per month" prefix="$" value={utilities} onChange={setUtilities} />
+          <NumberField id="hoa" label="HOA per month" prefix="$" value={hoa} onChange={setHoa} />
+          <NumberField id="other" label="Other annual costs" prefix="$" value={other} onChange={setOther} />
+        </MoreFields>
       </form>
       <ResultPanel positive={result.cashFlow > 0} badge="Profitable">
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Annual cash flow after debt</p>

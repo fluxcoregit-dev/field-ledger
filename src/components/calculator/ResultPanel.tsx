@@ -59,12 +59,52 @@ export function ResultPanel({
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
+  const [dock, setDock] = useState({ kicker: "", hero: "" });
+  const [showDock, setShowDock] = useState(false);
 
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 1600);
     return () => window.clearTimeout(timer);
   }, [copied]);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+
+    const sync = () => {
+      setDock({
+        kicker: panel.querySelector("[data-result-kicker]")?.textContent?.trim() ?? "",
+        hero: panel.querySelector("[data-result-hero]")?.textContent?.trim() ?? "",
+      });
+    };
+    sync();
+
+    const mutations = new MutationObserver(sync);
+    mutations.observe(panel, { subtree: true, childList: true, characterData: true });
+
+    const narrow = window.matchMedia("(max-width: 1023px)");
+    const hero = panel.querySelector("[data-result-hero]");
+    const updateDock = (heroVisible: boolean) => {
+      setShowDock(narrow.matches && !heroVisible && Boolean(hero));
+    };
+    const visibility = new IntersectionObserver(
+      ([entry]) => updateDock(entry.isIntersecting),
+      { threshold: 0.6, rootMargin: "0px 0px -80px 0px" },
+    );
+    if (hero) visibility.observe(hero);
+    const onViewport = () => {
+      const box = hero?.getBoundingClientRect();
+      updateDock(Boolean(box && box.top >= 0 && box.bottom <= window.innerHeight - 80));
+    };
+    narrow.addEventListener("change", onViewport);
+
+    return () => {
+      mutations.disconnect();
+      visibility.disconnect();
+      narrow.removeEventListener("change", onViewport);
+    };
+  }, []);
 
   async function copySummary() {
     const panel = panelRef.current;
@@ -113,6 +153,22 @@ export function ResultPanel({
           </span>
         ) : null}
       </div>
+      {showDock && dock.hero ? (
+        <button
+          type="button"
+          onClick={() => panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-300 bg-white/95 px-4 py-3 text-left shadow-[0_-8px_24px_rgb(20_20_19_/_0.08)] backdrop-blur-md lg:hidden"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        >
+          <span className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+            <span className="min-w-0">
+              <span className="block truncate font-sans text-xs font-semibold leading-[1.4] text-muted-foreground">{dock.kicker || "Result"}</span>
+              <span className="mt-0.5 block truncate font-mono text-xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#141413]">{dock.hero}</span>
+            </span>
+            <span className="shrink-0 rounded-md border border-stone-300 px-2.5 py-2 font-sans text-xs font-semibold text-foreground">See details</span>
+          </span>
+        </button>
+      ) : null}
     </aside>
   );
 }

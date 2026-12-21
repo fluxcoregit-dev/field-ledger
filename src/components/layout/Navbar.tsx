@@ -53,11 +53,11 @@ export function Navbar() {
 
   return (
     <header className="border-b border-stone-300 bg-white">
-      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 md:h-16 md:flex-nowrap md:py-0">
+      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 py-3 md:h-16 md:py-0">
         <Link href="/" aria-label="FieldLedger home" className="inline-flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-stone-900/30">
           <FieldLedgerLogo showAxiom />
         </Link>
-        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <nav className="flex min-w-0 items-center gap-x-3 text-sm sm:gap-x-4">
           <div ref={rootRef} className="relative">
             <button
               type="button"
@@ -66,7 +66,7 @@ export function Navbar() {
               aria-controls={menuId}
               aria-label="Open a calculator"
               onClick={() => setOpen((value) => !value)}
-              className="inline-flex h-10 max-w-[16rem] items-center gap-2 rounded-md border border-stone-300 bg-card px-2.5 text-sm outline-none focus-visible:border-stone-900"
+              className="inline-flex h-10 max-w-[9.5rem] items-center gap-2 rounded-md border border-stone-300 bg-card px-2.5 text-sm outline-none focus-visible:border-stone-900 sm:max-w-[16rem]"
             >
               {selected && !isPending ? <span className={`size-2 shrink-0 rounded-full ${categoryStyle[selected.category].dot}`} /> : null}
               <span className="truncate">{triggerLabel}</span>
@@ -80,11 +80,12 @@ export function Navbar() {
               </kbd>
             </button>
             {open ? (
+              <div className="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-md border border-stone-300 bg-white shadow-lg">
               <ul
                 id={menuId}
                 role="listbox"
                 aria-label="Calculators"
-                className="absolute right-0 z-40 mt-2 max-h-80 w-64 overflow-auto rounded-md border border-stone-300 bg-white py-1 shadow-lg"
+                className="max-h-80 overflow-auto py-1"
               >
                 <li>
                   <button
@@ -114,12 +115,21 @@ export function Navbar() {
                   </li>
                 ))}
               </ul>
+              <div className="border-t border-stone-200 py-1 sm:hidden">
+                <Link href="/methodology" className="block px-3 py-2 text-sm hover:bg-stone-50" onClick={() => setOpen(false)}>
+                  Methodology
+                </Link>
+                <Link href="/about" className="block px-3 py-2 text-sm hover:bg-stone-50" onClick={() => setOpen(false)}>
+                  About
+                </Link>
+              </div>
+              </div>
             ) : null}
           </div>
-          <Link href="/methodology" className="hover:text-primary">
+          <Link href="/methodology" className="hidden hover:text-primary sm:inline">
             Methodology
           </Link>
-          <Link href="/about" className="hover:text-primary">
+          <Link href="/about" className="hidden hover:text-primary sm:inline">
             About
           </Link>
         </nav>

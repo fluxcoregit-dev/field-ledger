@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { BreakdownBar, NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
+import { BreakdownBar, MoreFields, NumberField, ResultRow, SelectField, parseAmount } from "@/components/fields";
 import { AnimatedCurrency } from "@/components/AnimatedCurrency";
 import { ResultPanel } from "@/components/calculator/ResultPanel";
 import { moneyExact, pct } from "@/lib/format";
@@ -87,30 +87,32 @@ export function TaxCalculator() {
         {stateCode === "FLAT" ? (
           <NumberField id="state-rate" label="Flat state income tax rate" suffix="%" value={stateRate} onChange={setStateRate} hint="Used only when you choose a flat rate. The state schedules are the default." slider={{ min: 0, max: 13, step: 0.5 }} />
         ) : null}
-        <SelectField
-          id="qbi"
-          label="Apply the QBI deduction"
-          value={qbi}
-          onChange={setQbi}
-          options={[
-            { value: "yes", label: "Yes, including the 2026 phase-in" },
-            { value: "no", label: "No" },
-          ]}
-        />
-        <SelectField
-          id="sstb"
-          label="Specified service business"
-          value={sstb}
-          onChange={setSstb}
-          options={[
-            { value: "no", label: "No" },
-            { value: "yes", label: "Yes, such as consulting, law, or health" },
-          ]}
-        />
-        <NumberField id="qbi-wages" label="W-2 wages paid by the business" prefix="$" value={wages} onChange={setWages} hint="Used only above the QBI threshold. A sole proprietor with no employees can leave 0." />
-        <NumberField id="ubia" label="Unadjusted basis of qualified property" prefix="$" value={ubia} onChange={setUbia} />
-        <NumberField id="prior-tax" label="Last year’s total federal tax" prefix="$" value={priorTax} onChange={setPriorTax} hint="Optional. Used for the 100% or 110% safe harbor." />
-        <NumberField id="prior-agi" label="Last year’s adjusted gross income" prefix="$" value={priorAgi} onChange={setPriorAgi} hint="If last year’s AGI was over $150,000, the prior-year safe harbor is 110%." />
+        <MoreFields title="QBI details and last year’s tax">
+          <SelectField
+            id="qbi"
+            label="Apply the QBI deduction"
+            value={qbi}
+            onChange={setQbi}
+            options={[
+              { value: "yes", label: "Yes, including the 2026 phase-in" },
+              { value: "no", label: "No" },
+            ]}
+          />
+          <SelectField
+            id="sstb"
+            label="Specified service business"
+            value={sstb}
+            onChange={setSstb}
+            options={[
+              { value: "no", label: "No" },
+              { value: "yes", label: "Yes, such as consulting, law, or health" },
+            ]}
+          />
+          <NumberField id="qbi-wages" label="W-2 wages paid by the business" prefix="$" value={wages} onChange={setWages} hint="Used only above the QBI threshold. A sole proprietor with no employees can leave 0." />
+          <NumberField id="ubia" label="Unadjusted basis of qualified property" prefix="$" value={ubia} onChange={setUbia} />
+          <NumberField id="prior-tax" label="Last year’s total federal tax" prefix="$" value={priorTax} onChange={setPriorTax} hint="Optional. Used for the 100% or 110% safe harbor." />
+          <NumberField id="prior-agi" label="Last year’s adjusted gross income" prefix="$" value={priorAgi} onChange={setPriorAgi} hint="If last year’s AGI was over $150,000, the prior-year safe harbor is 110%." />
+        </MoreFields>
       </form>
       <ResultPanel positive={Math.max(0, parseAmount(profit) + parseAmount(w2) + parseAmount(other) - result.totalTax) > 0} badge="Profitable">
         <p data-result-kicker="" className="font-sans text-sm font-semibold leading-[1.4] text-muted-foreground">Safe-harbor amount for the next due date, {result.nextDueDate}</p>
