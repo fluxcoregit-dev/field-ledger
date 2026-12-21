@@ -90,12 +90,12 @@ export function ResultPanel({
     };
     const visibility = new IntersectionObserver(
       ([entry]) => updateDock(entry.isIntersecting),
-      { threshold: 0.6, rootMargin: "0px 0px -80px 0px" },
+      { threshold: 0 },
     );
     if (hero) visibility.observe(hero);
     const onViewport = () => {
       const box = hero?.getBoundingClientRect();
-      updateDock(Boolean(box && box.top >= 0 && box.bottom <= window.innerHeight - 80));
+      updateDock(Boolean(box && box.bottom > 0 && box.top < window.innerHeight));
     };
     narrow.addEventListener("change", onViewport);
 
@@ -120,7 +120,7 @@ export function ResultPanel({
   return (
     <aside
       ref={panelRef}
-      className={`relative rounded-md border bg-white p-5 transition-[border-color,box-shadow] duration-300 sm:p-6 ${
+      className={`relative scroll-mt-4 scroll-mb-24 rounded-md border bg-white p-5 transition-[border-color,box-shadow] duration-300 sm:p-6 ${
         positive ? "ledger-win-pulse border-[#0F5132]" : "border-stone-300"
       }`}
     >
@@ -162,8 +162,8 @@ export function ResultPanel({
         >
           <span className="mx-auto flex max-w-6xl items-center justify-between gap-3">
             <span className="min-w-0">
-              <span className="block truncate font-sans text-xs font-semibold leading-[1.4] text-muted-foreground">{dock.kicker || "Result"}</span>
-              <span className="mt-0.5 block truncate font-mono text-xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#141413]">{dock.hero}</span>
+              <span className="block font-sans text-xs font-semibold leading-[1.4] text-muted-foreground">{dock.kicker || "Result"}</span>
+              <span className="mt-0.5 block font-mono text-xl font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#141413]">{dock.hero}</span>
             </span>
             <span className="shrink-0 rounded-md border border-stone-300 px-2.5 py-2 font-sans text-xs font-semibold text-foreground">See details</span>
           </span>

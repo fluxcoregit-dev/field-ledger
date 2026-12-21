@@ -160,7 +160,7 @@ export function HomeExperience() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setFilter(item)}
-                    className={`rounded-full border px-3 py-1.5 text-sm backdrop-blur-md transition-transform active:scale-[0.98] ${
+                    className={`inline-flex min-h-10 items-center rounded-full border px-3 text-sm backdrop-blur-md transition-transform active:scale-[0.98] ${
                       selected
                         ? "border-white/30 bg-white/15 text-white"
                         : "border-white/15 bg-white/5 text-stone-200 hover:border-white/30 hover:bg-white/10"

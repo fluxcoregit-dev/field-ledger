@@ -33,10 +33,10 @@ function FooterColumn({ title, links }: { title: string; links: { href: string; 
   return (
     <div>
       <p className="font-sans text-sm font-semibold leading-[1.4] text-stone-100">{title}</p>
-      <ul className="mt-3 grid gap-2 text-sm">
+      <ul className="mt-3 grid gap-1 text-sm">
         {links.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="text-stone-300 hover:text-white">
+            <Link href={item.href} className="inline-flex min-h-10 items-center text-stone-300 hover:text-white">
               {item.label}
             </Link>
           </li>
@@ -64,10 +64,10 @@ export function Footer() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm">
           <p className="text-stone-400">FieldLedger is a product operated by Axiom Group.</p>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
-            <Link href="/privacy-policy" className="text-stone-200 underline underline-offset-2 hover:text-white">
+            <Link href="/privacy-policy" className="inline-flex min-h-10 items-center text-stone-200 underline underline-offset-2 hover:text-white">
               Privacy Policy
             </Link>
-            <Link href="/disclaimer" className="text-stone-200 underline underline-offset-2 hover:text-white">
+            <Link href="/disclaimer" className="inline-flex min-h-10 items-center text-stone-200 underline underline-offset-2 hover:text-white">
               Disclaimer
             </Link>
           </nav>

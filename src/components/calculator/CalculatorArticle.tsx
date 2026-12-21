@@ -49,7 +49,7 @@ export function CalculatorArticle({ slug }: { slug: string }) {
       <div className="h-[3px] w-full rounded-full" style={{ backgroundColor: category.accent }} />
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <p className="font-mono text-[11px] font-semibold uppercase leading-none tracking-[0.08em] text-muted-foreground">
-          <Link href="/" className="hover:text-primary">
+          <Link href="/" className="inline-flex min-h-10 items-center hover:text-primary">
             All Calculators
           </Link>{" "}
           / {category.label}

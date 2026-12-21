@@ -54,7 +54,7 @@ export function Navbar() {
   return (
     <header className="border-b border-stone-300 bg-white">
       <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 py-3 md:h-16 md:py-0">
-        <Link href="/" aria-label="FieldLedger home" className="inline-flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-stone-900/30">
+        <Link href="/" aria-label="FieldLedger home" className="inline-flex min-h-10 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-stone-900/30">
           <FieldLedgerLogo showAxiom />
         </Link>
         <nav className="flex min-w-0 items-center gap-x-3 text-sm sm:gap-x-4">
@@ -93,7 +93,7 @@ export function Navbar() {
                     role="option"
                       aria-selected={routeSlug === ""}
                     onClick={() => choose("")}
-                    className="flex w-full items-center px-3 py-2 text-left text-sm hover:bg-stone-50"
+                    className="flex min-h-10 w-full items-center px-3 py-2 text-left text-sm hover:bg-stone-50"
                   >
                     All calculators
                   </button>
@@ -105,7 +105,7 @@ export function Navbar() {
                       role="option"
                       aria-selected={routeSlug === item.slug}
                       onClick={() => choose(item.slug)}
-                      className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-50 ${
+                      className={`flex min-h-10 w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-50 ${
                         routeSlug === item.slug ? "bg-stone-50 font-medium" : ""
                       }`}
                     >
@@ -116,20 +116,20 @@ export function Navbar() {
                 ))}
               </ul>
               <div className="border-t border-stone-200 py-1 sm:hidden">
-                <Link href="/methodology" className="block px-3 py-2 text-sm hover:bg-stone-50" onClick={() => setOpen(false)}>
+                <Link href="/methodology" className="flex min-h-10 items-center px-3 py-2 text-sm hover:bg-stone-50" onClick={() => setOpen(false)}>
                   Methodology
                 </Link>
-                <Link href="/about" className="block px-3 py-2 text-sm hover:bg-stone-50" onClick={() => setOpen(false)}>
+                <Link href="/about" className="flex min-h-10 items-center px-3 py-2 text-sm hover:bg-stone-50" onClick={() => setOpen(false)}>
                   About
                 </Link>
               </div>
               </div>
             ) : null}
           </div>
-          <Link href="/methodology" className="hidden hover:text-primary sm:inline">
+          <Link href="/methodology" className="hidden min-h-10 items-center hover:text-primary sm:inline-flex">
             Methodology
           </Link>
-          <Link href="/about" className="hidden hover:text-primary sm:inline">
+          <Link href="/about" className="hidden min-h-10 items-center hover:text-primary sm:inline-flex">
             About
           </Link>
         </nav>
