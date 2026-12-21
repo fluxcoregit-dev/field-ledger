@@ -107,7 +107,7 @@ export function SelectField({
   options: { value: string; label: string }[];
 }) {
   return (
-    <div className="grid content-start gap-1.5 self-start">
+    <div className="grid min-w-0 content-start gap-1.5 self-start">
       <label className="font-sans text-sm font-semibold leading-[1.4]" htmlFor={id}>
         {label}
       </label>
@@ -115,7 +115,7 @@ export function SelectField({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 rounded-md border border-stone-300 bg-white px-2.5 font-sans text-sm outline-none focus-visible:border-stone-900"
+        className="h-11 w-full min-w-0 max-w-full rounded-md border border-stone-300 bg-white px-2.5 font-sans text-sm outline-none focus-visible:border-stone-900"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

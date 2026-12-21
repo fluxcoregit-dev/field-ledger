@@ -338,6 +338,10 @@ describe("other niche calculators", () => {
     const checkout = result.paypal.find((item) => item.rate.id === "paypal-checkout");
     assert.equal(result.stripe.fees, 350);
     assert.equal(checkout?.fees, 448);
+    const international = compareProcessors(50, 200, true, { stripePercent: 0.029, stripeFixed: 0.3 });
+    assert.equal(international.stripe.fees, 500);
+    const converted = compareProcessors(50, 200, false, { convertCurrency: true, stripePercent: 0.029, stripeFixed: 0.3 });
+    assert.equal(converted.stripe.fees, 450);
   });
 });
 

@@ -116,10 +116,9 @@ export function compareProcessors(
 ) {
   const stripeBase = PROCESSOR_RATES.find((rate) => rate.id === (international ? "stripe-international" : "stripe-domestic"));
   if (!stripeBase) throw new Error("Missing Stripe rate");
-  const conversion = options?.convertCurrency ? (international ? 0.01 : 0) : 0;
   const stripe = {
     ...stripeBase,
-    percent: (options?.stripePercent ?? stripeBase.percent) + conversion,
+    percent: (options?.stripePercent ?? 0.029) + (international ? 0.015 : 0) + (options?.convertCurrency ? 0.01 : 0),
     fixed: options?.stripeFixed ?? stripeBase.fixed,
   };
   const stripeResult = processorFee(amount, transactions, stripe);
